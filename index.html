@@ -13,7 +13,8 @@
  @keyframes tabs-arrive{from{transform:translate(-50%,calc(100% + 20px + env(safe-area-inset-bottom)))}to{transform:translate(-50%,0)}}
 }
 .time-options{grid-template-columns:repeat(2,minmax(0,1fr))}.time-options label{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:5px}.time-options input[role=switch]{appearance:none;width:48px;height:28px;flex:none;border:1px solid var(--edge);border-radius:20px;background:#b5b6ad;margin:8px 0;cursor:pointer}.time-options input[role=switch]::before{content:"";display:block;width:20px;height:20px;margin:3px;background:white;border-radius:100%;box-shadow:0 1px 3px #0004}.time-options input[role=switch]:checked{background:#527362}.time-options input[role=switch]:checked::before{transform:translateX(20px)}
-input:not([type=checkbox]),select{font-size:16px}</style></head><body><main id="app"></main><div id="msg" role="status"></div><video id="video" playsinline muted aria-hidden="true"></video><script type="module">
+input:not([type=checkbox]),select{font-size:16px}.agendaActions{display:flex;gap:5px}.agendaActions button{padding-inline:9px}.painAdd,.painRow{border-color:#b77780}.painRow{display:block;width:100%;margin-top:7px;text-align:left}.painRing{display:inline-grid;width:24px;height:24px;place-items:center;border:2px solid;border-radius:50%}.painRing.Heavy{border-color:#c95360}.painRing.Medium{border-color:#cea32b}.painRing.Light{border-color:#97bd86}.day .number:has(.painRing){padding:1px 0}.painChoices div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.painChoices label{position:relative;cursor:pointer}.painChoices input{position:absolute;opacity:0;width:1px}.painChoices span{display:grid;place-items:center;text-align:center;border:1px solid var(--edge);border-radius:11px;min-height:44px;font-size:14px}.painChoices input:checked+span{background:#ecd3d6;border-color:#98565f;color:#39272b;font-weight:600}.painChoices input:focus-visible+span{outline:2px solid #47709b}.calendar textarea{display:block;width:100%;background:var(--card);color:inherit;border:1px solid var(--edge);border-radius:10px;font:inherit;padding:8px}.painNote{white-space:pre-wrap}.agenda>.row{flex-wrap:wrap}
+</style></head><body><main id="app"></main><div id="msg" role="status"></div><video id="video" playsinline muted aria-hidden="true"></video><script type="module">
 const $=s=>document.querySelector(s),app=$('#app'),id=()=>crypto.randomUUID();
 const safe=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>[Math.floor(s/60),Math.floor(s%60)].map(n=>String(n).padStart(2,'0')).join(':');
@@ -94,7 +95,7 @@ function duration(s){
  return [h&&h+'h',m&&m+'m',sec&&sec+'s'].filter(Boolean).join(' ')||'0m';
 }
 function monthSummary(){
- const logs=entries.filter(e=>e.day.startsWith(localDay(month).slice(0,7)+'-'));
+ const logs=entries.filter(e=>!isPain(e)&&e.day.startsWith(localDay(month).slice(0,7)+'-'));
  const total=(items,key)=>items.reduce((n,e)=>n+(e[key]??0),0);
  const runs=logs.filter(e=>e.kind==='Running'),swims=logs.filter(e=>e.kind==='Swimming'||(!e.kind&&e.name==='Swimming'&&e.color===activities.Swimming));
  const timed=runs.filter(e=>e.seconds&&e.meters),meters=total(timed,'meters');
@@ -108,7 +109,23 @@ function entryMetrics(e){
  const parts=[];if(e.meters)parts.push(e.kind==='Swimming'?e.meters.toLocaleString('en')+' m':km(e.meters));if(e.seconds!=null)parts.push(duration(e.seconds));
  return parts.length?'<p>'+parts.join(' · ')+'</p>':'';
 }
-function validEntry(e){return e&&typeof e.id==='string'&&e.id&&typeof e.name==='string'&&e.name.trim()&&validDay(e.day)&&Object.hasOwn(cardColors,e.color)&&(e.kind===undefined||e.kind==='Timer'||Object.hasOwn(activities,e.kind))&&[e.meters,e.seconds].every(n=>n===undefined||(Number.isSafeInteger(n)&&n>=0&&n<=1e10))}
+const severities=['Heavy','Medium','Light'], knees=['Left Knee','Right Knee','Both Knees'];
+const isPain=e=>e?.kind==='Knee pain';
+function validPain(e){
+ return typeof e.id==='string'&&!!e.id&&validDay(e.day)&&severities.includes(e.severity)&&knees.includes(e.knee)&&typeof e.note==='string'&&e.note.length<=600&&typeof e.recordedAt==='string'&&Number.isFinite(Date.parse(e.recordedAt));
+}
+function painLabel(e){
+ const time=new Date(e.recordedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ return e.severity+' · '+e.knee+' · '+time;
+}
+function painChoices(title,name,options){
+ return '<fieldset class="painChoices"><legend>'+title+'</legend><div>'+options.map(v=>'<label><input required type="radio" name="'+name+'" value="'+v+'"><span>'+v+'</span></label>').join('')+'</div></fieldset>';
+}
+function splitDay(items){
+ const reports=items.filter(isPain).sort((a,b)=>Date.parse(b.recordedAt)-Date.parse(a.recordedAt));
+ return {reports,activities:items.filter(e=>!isPain(e)),peak:severities.find(v=>reports.some(e=>e.severity===v))};
+}
+function validEntry(e){if(isPain(e))return validPain(e);return e&&typeof e.id==='string'&&e.id&&typeof e.name==='string'&&e.name.trim()&&validDay(e.day)&&Object.hasOwn(cardColors,e.color)&&(e.kind===undefined||e.kind==='Timer'||Object.hasOwn(activities,e.kind))&&[e.meters,e.seconds].every(n=>n===undefined||(Number.isSafeInteger(n)&&n>=0&&n<=1e10))}
 async function changeEntries(change){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction('data','readwrite'),store=tx.objectStore('data'),read=store.get('calendar');
@@ -135,13 +152,13 @@ function calendar(){
  let cells='';
  for(let i=0;i<Math.ceil((offset+days)/7)*7;i++){
   const n=i-offset+1;if(n<1||n>days){cells+='<div class="outside"></div>';continue}
-  const day=localDay(new Date(y,m,n)),group=byDay.get(day)??[];
-  cells+='<div class="day" data-selected="'+(day===selectedDay)+'">'+btn('day',n,'number','data-day="'+day+'" aria-label="Select '+day+'"')+
+  const day=localDay(new Date(y,m,n)),{activities:group,peak}=splitDay(byDay.get(day)??[]);
+  cells+='<div class="day" data-selected="'+(day===selectedDay)+'">'+btn('day',peak?'<span class="painRing '+peak+'">'+n+'</span>':n,'number' ,'data-day="'+day+'" aria-label="Select '+day+(peak?', '+peak+' knee pain':'')+'"')+
    group.slice(0,3).map(e=>btn('entry',safe(e.name),'chip','data-id="'+safe(e.id)+'" style="'+entryStyle(e)+'"')).join('')+
    (group.length>3?btn('day','+'+(group.length-3),'more','data-day="'+day+'" aria-label="Show all activities on '+day+'"'):'')+'</div>';
  }
- const selected=byDay.get(selectedDay)??[];
- app.innerHTML='<div class="row"><h1>'+month.toLocaleDateString('en',{month:'long',year:'numeric'})+'</h1><div class="monthNav">'+btn('monthBack','‹','','aria-label="Previous month"')+btn('monthNext','›','','aria-label="Next month"')+'</div></div>'+monthSummary()+'<div class="week">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<span>'+d+'</span>').join('')+'</div><div class="monthGrid">'+cells+'</div><section class="panel agenda"><div class="row"><h2>'+parseDay(selectedDay).toLocaleDateString('en',{day:'numeric',month:'short'})+'</h2>'+btn('addActivity','＋ Activity')+'</div>'+
+ const {activities:selected,reports}=splitDay(byDay.get(selectedDay)??[]);
+ app.innerHTML='<div class="row"><h1>'+month.toLocaleDateString('en',{month:'long',year:'numeric'})+'</h1><div class="monthNav">'+btn('monthBack','‹','','aria-label="Previous month"')+btn('monthNext','›','','aria-label="Next month"')+'</div></div>'+monthSummary()+'<div class="week">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<span>'+d+'</span>').join('')+'</div><div class="monthGrid">'+cells+'</div><section class="panel agenda"><div class="row"><h2>'+parseDay(selectedDay).toLocaleDateString('en',{day:'numeric',month:'short'})+'</h2>'+'<div class="agendaActions">'+btn('addActivity','＋ Activity')+btn('addPain','＋ Knee Pain','painAdd')+'</div></div>'+reports.map(e=>btn('painDetails',painLabel(e),'painRow','data-id="'+safe(e.id)+'"')).join('')+
  (selected.length?selected.map(e=>btn('entry',safe(e.name),'activity','data-id="'+safe(e.id)+'" style="'+entryStyle(e)+'"')).join(''):'<small>No workouts tracked</small>')+'</section>'+navigation('calendar');
 }
 function calendarDialog(content){
@@ -154,6 +171,16 @@ async function calendarAction(cmd,b){
  case 'day':selectedDay=b.dataset.day;calendar();break;
  case 'entry':{const e=entries.find(x=>x.id===b.dataset.id);if(e)calendarDialog('<h2 id="calTitle">'+safe(e.name)+'</h2><p>'+parseDay(e.day).toLocaleDateString('en',{dateStyle:'full'})+'</p>'+entryMetrics(e)+'<div class="buttons">'+btn('stay','Close')+btn('removeEntry','Delete entry','','data-id="'+safe(e.id)+'"')+'</div>');break}
  case 'removeEntry':await changeEntries(old=>old.filter(e=>e.id!==b.dataset.id));calendar();say('Entry deleted');break;
+ case 'addPain':calendarDialog('<h2 id="calTitle">Log knee pain</h2><p>'+parseDay(selectedDay).toLocaleDateString('en',{dateStyle:'long'})+'</p>'+painChoices('Pain level','severity',severities)+painChoices('Which knee?','knee',knees)+'<label>Description (optional)<textarea id="painNote" maxlength="600" rows="3"></textarea></label><div class="buttons">'+btn('stay','Cancel')+btn('savePain','Save report')+'</div>');break;
+ case 'savePain':{
+  for(const input of app.querySelectorAll('dialog input'))if(!input.reportValidity())return;
+  const report={kind:'Knee pain',id:id(),day:selectedDay,recordedAt:new Date().toISOString(),severity:$('input[name=severity]:checked').value,knee:$('input[name=knee]:checked').value,note:$('#painNote').value.trim()};
+  b.disabled=true;await mergeEntries([report]);calendar();say('Knee pain logged');break;
+ }
+ case 'painDetails':{
+  const report=entries.find(e=>e.id===b.dataset.id&&isPain(e));if(!report)break;
+  calendarDialog('<h2 id="calTitle">Knee pain</h2><p>'+painLabel(report)+'</p><p>Logged '+new Date(report.recordedAt).toLocaleString()+'</p><p class="painNote">'+safe(report.note||'No description')+'</p><div class="buttons">'+btn('stay','Close')+btn('removeEntry','Delete report','','data-id="'+safe(report.id)+'"')+'</div>');break;
+ }
  case 'addActivity':calendarDialog('<h2 id="calTitle">Log activity</h2><label>Activity<select id="activityType">'+Object.keys(activities).map(a=>'<option>'+a+'</option>').join('')+'</select></label><label>Date<input type="date" id="activityDay" value="'+selectedDay+'" required></label><div id="measurements">'+measurementFields('Swimming')+'</div><div class="buttons">'+btn('stay','Cancel')+btn('logActivity','Add to calendar')+'</div>');break;
  case 'logActivity':{const entry=readActivity();if(!entry)return;b.disabled=true;await mergeEntries([entry]);selectedDay=entry.day;month=parseDay(entry.day);calendar();break}
  case 'track':if(completion){b.disabled=true;await mergeEntries([completion]);b.textContent='Workout tracked';say('Added to calendar')}break;
@@ -166,10 +193,10 @@ const stages={Prepare:[550,false,'Preparation'],Work:[660,false,'Work begins'],R
 const voices=['Original','Low bell','High chime','Soft pair','Off'];
 function cue(stage){let [freq,pair]=stages[stage];const voice=prefs['cue'+stage];if(voice==='Off')return;if(voice==='Low bell')freq=370;if(voice==='High chime')freq=990;if(voice==='Soft pair'){freq=590;pair=true}beep(freq,pair)}
 function cueSettings(){return Object.entries(stages).map(([k,v])=>'<div class="cue"><label>'+v[2]+'<select data-voice="'+k+'">'+voices.map(x=>'<option '+(prefs['cue'+k]===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+btn('listen','▶','','aria-label="Preview '+v[2]+'" data-stage="'+k+'"')+'</div>').join('')}
-function settings(){screen('settings');app.innerHTML=btn('home','‹ Workouts')+'<h1>Settings</h1><section class="panel"><h2>Sound & cues</h2>'+[['volume','Beep volume',0,100,1,'%'],['length','Beep length',120,800,10,' ms']].map(([k,label,min,max,step,u])=>'<label>'+label+' · <output id="'+k+'">'+prefs[k]+u+'</output><input type="range" data-pref="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+prefs[k]+'"></label>').join('')+btn('preview','Preview sound')+[['sound','Sounds'],...('audioSession' in navigator?[['mediaAudio','Play cues in Silent mode (may interrupt other audio)']]:[]),['half','Halfway double beep during work'],['count','Final three countdown beeps'],['vibrate','Vibration where supported'],['dark','Dark workout library']].map(([k,l])=>'<label><input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'> '+l+'</label>').join('')+cueSettings()+'</section>'+'<section class="panel"><h2>Backup</h2><p>Browser storage can be cleared. Save a copy of your workouts and preferences.</p>'+btn('export','Export JSON')+'<label>Import Cadence backup<input id="import" type="file" accept=".json,application/json"></label></section><small id="offline">'+(offline?'Ready for offline use':'Preparing offline access')+'</small>'}
+function settings(){screen('settings');app.innerHTML=btn('home','‹ Workouts')+'<h1>Settings</h1><section class="panel"><h2>Sound & cues</h2>'+[['volume','Beep volume',0,100,1,'%'],['length','Beep length',120,800,10,' ms']].map(([k,label,min,max,step,u])=>'<label>'+label+' · <output id="'+k+'">'+prefs[k]+u+'</output><input type="range" data-pref="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+prefs[k]+'"></label>').join('')+btn('preview','Preview sound')+[['sound','Sounds'],...('audioSession' in navigator?[['mediaAudio','Play cues in Silent mode (may interrupt other audio)']]:[]),['half','Halfway double beep during work'],['count','Final three countdown beeps'],['vibrate','Vibration where supported'],['dark','Dark workout library']].map(([k,l])=>'<label><input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'> '+l+'</label>').join('')+cueSettings()+'</section>'+'<section class="panel"><h2>Workout backup</h2><p>Browser storage can be cleared. Save a copy of your workouts and preferences.</p>'+btn('export','Export JSON')+'<label>Import workouts<input id="import" type="file" accept=".json,application/json"></label></section><section class="panel"><h2>Calendar backup</h2><p>Activities and knee pain reports, including notes.</p>'+btn('exportCalendar','Export calendar JSON')+'<label>Import calendar<input id="importCalendar" type="file" accept=".json,application/json"></label></section><small id="offline">'+(offline?'Ready for offline use':'Preparing offline access')+'</small>'}
 app.oninput=e=>{const el=e.target,key=el.dataset.key,k=el.dataset.pref;if(k){prefs[k]=el.type==='checkbox'?el.checked:Number(el.value);put('prefs',prefs);if($('#'+k))$('#'+k).textContent=prefs[k]+(k==='volume'?'%':' ms');if(k==='mediaAudio')mediaAudio();if(k==='dark')settings()}if(key){const row=el.closest('[data-i]');(row?edit.exercises[Number(row.dataset.i)]:edit)[key]=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?(key==='cycleRest'?null:''):Number(el.value)):el.value;stash()}};
 function importOne(w,v){if(v===2)return w;if(!integer(w.rounds,1)||!integer(w.sets,1))throw Error();return {...w,cycles:w.rounds*w.sets,cycleRest:null,legacyBoundary:w.sets>1&&integer(w.setRest,0)?{every:w.rounds,rest:w.setRest}:undefined}}
-app.onchange=async e=>{if(e.target.id==='activityType'){$('#measurements').innerHTML=measurementFields(e.target.value);return}if(e.target.dataset.voice){prefs['cue'+e.target.dataset.voice]=e.target.value;put('prefs',prefs);return}if(e.target.id!=='import'||!e.target.files[0])return;try{const data=JSON.parse(await e.target.files[0].text());if(![1,2].includes(data.version)||!Array.isArray(data.workouts))throw Error();const logs=data.calendar??[];if(!Array.isArray(logs)||!logs.every(validEntry))throw Error();const incoming=data.workouts.map(w=>importOne(w,data.version));if(!incoming.every(valid))throw Error();await mergeEntries(logs);const merged=new Map(workouts.map(w=>[w.id,w]));for(const w of incoming){if(merged.has(w.id)&&JSON.stringify(merged.get(w.id))!==JSON.stringify(w))w.id=id();merged.set(w.id,w)}workouts=[...merged.values()];put('workouts',workouts);const p=data.preferences||{};for(const k of Object.keys(stages))if(voices.includes(p['cue'+k]))prefs['cue'+k]=p['cue'+k];for(const k of ['sound','half','count','vibrate','dark','mediaAudio'])if(typeof p[k]==='boolean')prefs[k]=p[k];if(p.theme==='Dark')prefs.dark=true;for(const [k,min,max] of [['volume',0,100],['length',120,800]])if(Number.isInteger(p[k])&&p[k]>=min&&p[k]<=max)prefs[k]=p[k];put('prefs',prefs);settings();say('Backup imported')}catch{say('Invalid Cadence backup. Check the file and try again.')}};
+app.onchange=async e=>{if(e.target.id==='activityType'){$('#measurements').innerHTML=measurementFields(e.target.value);return}if(e.target.dataset.voice){prefs['cue'+e.target.dataset.voice]=e.target.value;put('prefs',prefs);return}if(!['import','importCalendar'].includes(e.target.id)||!e.target.files[0])return;try{const data=JSON.parse(await e.target.files[0].text());if(e.target.id==='importCalendar'){if(data.version!==2||!Array.isArray(data.calendar)||!data.calendar.every(validEntry))throw Error();await mergeEntries(data.calendar);settings();say('Calendar imported');return}if(![1,2].includes(data.version)||!Array.isArray(data.workouts))throw Error();const incoming=data.workouts.map(w=>importOne(w,data.version));if(!incoming.every(valid))throw Error();const merged=new Map(workouts.map(w=>[w.id,w]));for(const w of incoming){if(merged.has(w.id)&&JSON.stringify(merged.get(w.id))!==JSON.stringify(w))w.id=id();merged.set(w.id,w)}workouts=[...merged.values()];put('workouts',workouts);const p=data.preferences||{};for(const k of Object.keys(stages))if(voices.includes(p['cue'+k]))prefs['cue'+k]=p['cue'+k];for(const k of ['sound','half','count','vibrate','dark','mediaAudio'])if(typeof p[k]==='boolean')prefs[k]=p[k];if(p.theme==='Dark')prefs.dark=true;for(const [k,min,max] of [['volume',0,100],['length',120,800]])if(Number.isInteger(p[k])&&p[k]>=min&&p[k]<=max)prefs[k]=p[k];put('prefs',prefs);settings();say('Backup imported')}catch{say('Invalid Cadence backup. Check the file and try again.')}};
 function audio(){mediaAudio();try{if(!ctx||ctx.state==='closed'){ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.onstatechange=()=>{if(ctx?.state==='interrupted'||ctx?.state==='suspended')recover()}}return ctx.resume().catch(()=>{})}catch{return Promise.resolve()}}
 let recovery=0;
 // An interrupted audio clock can stay frozen even while its state reads "running".
@@ -337,7 +364,7 @@ async function float(){
 function finish(done){const w=session.w;
  completion=done?{id:session.logId??id(),name:w.name,kind:'Timer',excludeFromTime:w.excludeFromTime===true,seconds:Math.max(0,Math.round(list.at(-1).end-(session.seekDelta??0))),color:Object.hasOwn(cardColors,w.color)?w.color:'Cream',day:localDay(new Date(Date.now()-Math.max(0,elapsed()-list.at(-1).end)*1000))}:null;
  session=null;persist();cancelAnimationFrame(frame);wake?.release();cleanMini();screen('done');app.className='finished';app.innerHTML='<h1>'+(done?'Workout complete':'Workout ended')+'</h1>'+btn('home','Back to workouts')+(done?btn('track','Track Workout'):'');if(done)cue('Finish')}
-app.onclick=async e=>{const b=e.target.closest('[data-action]');if(!b)return;const cmd=b.dataset.action,i=Number(b.closest('[data-i]')?.dataset.i),w=workouts[i];if(['calendar','monthBack','monthNext','day','entry','removeEntry','addActivity','logActivity','track'].includes(cmd)){try{await calendarAction(cmd,b)}catch{b.disabled=false;say('Could not save or load calendar. Please retry.')}return}switch(cmd){
+app.onclick=async e=>{const b=e.target.closest('[data-action]');if(!b)return;const cmd=b.dataset.action,i=Number(b.closest('[data-i]')?.dataset.i),w=workouts[i];if(['addPain','savePain','painDetails','calendar','monthBack','monthNext','day','entry','removeEntry','addActivity','logActivity','track'].includes(cmd)){try{await calendarAction(cmd,b)}catch{b.disabled=false;say('Could not save or load calendar. Please retry.')}return}switch(cmd){
 case 'home':openMenu='';if(view==='editor')askLeave();else home();break;
 case 'stay':app.querySelector('dialog')?.close();break;
 case 'discard':draft=null;put('draft',null);home();break;
@@ -366,7 +393,7 @@ case 'skip':case 'prev':{const before=elapsed(),idx=Math.max(0,locate(before)+(c
 case 'end':if(confirm('End this workout?'))finish(false);break;
 case 'float':await float();break;
 case 'listen':await audio();cue(b.dataset.stage);break;case 'restore':await recover(true);break;case 'preview':await audio();if(!prefs.sound)say('Enable sounds to preview.');else beep(660);break;
-case 'export':{const url=URL.createObjectURL(new Blob([JSON.stringify({version:2,workouts,calendar:await get('calendar')??[],preferences:prefs},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='cadence-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);break}
+case 'exportCalendar':case 'export':{const calendarOnly=cmd==='exportCalendar';const url=URL.createObjectURL(new Blob([JSON.stringify(calendarOnly?{version:2,calendar:await get('calendar')??[]}:{version:2,workouts,preferences:prefs},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=calendarOnly?'cadence-calendar.json':'cadence-workouts.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);break}
 }};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session){recover();tick();animate();lock();syncMovie()}});
 if(session&&valid(session.w)){live();recover()}else{session=null;home()}setInterval(tick,120);
