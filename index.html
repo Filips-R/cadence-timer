@@ -14,6 +14,10 @@
 }
 .time-options{grid-template-columns:repeat(2,minmax(0,1fr))}.time-options label{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:5px}.time-options input[role=switch]{appearance:none;width:48px;height:28px;flex:none;border:1px solid var(--edge);border-radius:20px;background:#b5b6ad;margin:8px 0;cursor:pointer}.time-options input[role=switch]::before{content:"";display:block;width:20px;height:20px;margin:3px;background:white;border-radius:100%;box-shadow:0 1px 3px #0004}.time-options input[role=switch]:checked{background:#527362}.time-options input[role=switch]:checked::before{transform:translateX(20px)}
 input:not([type=checkbox]),select{font-size:16px}.agendaActions{display:flex;gap:5px}.agendaActions button{padding-inline:9px}.painAdd,.painRow{border-color:#b77780}.painRow{display:block;width:100%;margin-top:7px;text-align:left}.painRing{display:inline-grid;width:24px;height:24px;place-items:center;border:2px solid;border-radius:50%}.painRing.Heavy{border-color:#c95360}.painRing.Medium{border-color:#cea32b}.painRing.Light{border-color:#97bd86}.day .number:has(.painRing){padding:1px 0}.painChoices div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.painChoices label{position:relative;cursor:pointer}.painChoices input{position:absolute;opacity:0;width:1px}.painChoices span{display:grid;place-items:center;text-align:center;border:1px solid var(--edge);border-radius:11px;min-height:44px;font-size:14px}.painChoices input:checked+span{background:#ecd3d6;border-color:#98565f;color:#39272b;font-weight:600}.painChoices input:focus-visible+span{outline:2px solid #47709b}.calendar textarea{display:block;width:100%;background:var(--card);color:inherit;border:1px solid var(--edge);border-radius:10px;font:inherit;padding:8px}.painNote{white-space:pre-wrap}.agenda>.row{flex-wrap:wrap}
+/* Desk Break and range controls */
+.desk{padding-bottom:calc(104px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-height:100svh;gap:14px}.desk h1{margin:12px 0 18px;font-size:clamp(36px,10vw,46px)}.desk h2{margin:0;font-size:28px}.desk .row{gap:8px}.desk-setup{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:6px 0 18px}.desk-setup label{margin:0}.desk-setup label+label{border-left:1px solid var(--edge);padding-left:16px}.desk-setup select{font:clamp(23px,6vw,32px) Georgia,serif;background:transparent;border:none;padding:9px 5px 9px 0;min-height:46px}.desk-presets{display:flex;border:1px solid var(--edge);border-radius:11px;overflow:hidden}.desk-presets button{border:0;border-radius:0;min-height:42px;min-width:42px;padding:8px}.desk-presets button+button{border-left:1px solid var(--edge)}.desk-presets [aria-pressed=true]{background:#dbe5d2;color:#25332a}.desk-list{list-style:none;padding:0;margin:0}.desk-list li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 0;border-bottom:1px solid var(--edge)}.desk-list li span:last-child{white-space:nowrap;color:inherit;font-variant-numeric:tabular-nums}.desk-primary{width:100%;margin-top:auto;background:#dbe5d2;color:#25332a;border:0;border-radius:16px;padding:16px;font-weight:650}.desk-edit{border:0;background:transparent;padding:4px 8px;display:inline-flex;align-items:center;gap:5px}.desk .desk-routine-title{margin:12px 0 2px}.desk-actions{display:flex;gap:10px;margin-top:auto}.desk-actions button{flex:1;min-width:0}.desk-actions .desk-primary{margin:0}.desk-dial{position:relative;width:min(100%,390px,52svh);aspect-ratio:1;align-self:center;display:grid;place-items:center;margin:auto 0 0}.desk-dial svg{position:absolute;width:100%;height:100%;inset:0}.desk-digits{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;width:80%}.desk-main-time{font:clamp(38px,11vw,62px) Georgia,serif;font-variant-numeric:tabular-nums;line-height:1}.desk-sub-time{font:clamp(24px,6.8vw,36px) Georgia,serif;font-variant-numeric:tabular-nums;margin-top:8px;line-height:1}.desk-digits small{font-size:clamp(11px,3.8vw,15px)}.desk-count{text-align:center;margin:0 0 auto}body.desk-due,body.dark.desk-due{background:#b6d8e9;--ink:#20343e;--card:#d7eaf2;--edge:#6b92a3;color:var(--ink)}.desk-due .desk{justify-content:center;text-align:center}.desk-due .desk h1{margin:0;font-size:clamp(32px,8vw,44px)}.desk-bell{width:100px;height:120px;align-self:center;transform-origin:50% 20%;animation:deskRing 1.7s ease-in-out infinite}.desk-due .desk-primary{background:#274c60;color:#f4fbff;margin:16px 0 0}.desk-due .desk-actions{margin-top:0}.desk-due .panel{background:#d9ecf4;margin:8px 0;text-align:left}.desk-due .tabs{background:#faf7f1;color:#272b27}.desk-end{min-height:45px}.desk-alarm{font-size:13px;border:0;background:transparent;align-self:center;padding:5px;min-height:30px;text-decoration:underline}.desk-note{font-size:13px;opacity:.85}.desk-edit svg,.desk-primary svg{width:18px;height:18px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8}.desk .panel{overflow-wrap:anywhere}.desk-editor .buttons{gap:6px}.desk-editor button{min-width:44px}.desk-editor{padding-bottom:30px}
+@keyframes deskRing{0%,55%,100%{transform:rotate(0)}8%,24%,40%{transform:rotate(15deg)}16%,32%,48%{transform:rotate(-15deg)}}@media(prefers-reduced-motion:reduce){.desk-bell{animation:none}}@media(max-width:370px){.tabs{gap:1px;padding:4px}.tabs button{padding:10px 8px;font-size:13px;gap:4px}.desk-setup{gap:8px}.desk-setup label+label{padding-left:8px}.desk-presets button{min-width:36px}} .tabs{max-width:calc(100vw - 12px)}.tabs button{white-space:nowrap;padding-inline:10px;min-width:0}.tabs button svg{flex:none}@media(max-width:350px){.tabs button{padding-inline:6px;gap:4px;font-size:13px}}
+input[type=range]{appearance:none;-webkit-appearance:none;padding:0!important;border:0!important;background:linear-gradient(to right,#28598a 0%,#28598a var(--range),var(--edge) var(--range),var(--edge) 100%) center / calc(100% - 24px) 5px no-repeat!important;min-height:44px;cursor:pointer;margin:0}input[type=range]::-webkit-slider-runnable-track{height:24px;background:transparent}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#28598a;border:2px solid var(--card)}input[type=range]::-moz-range-track{height:5px;background:transparent}input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#28598a;border:2px solid var(--card)}input[type=range]::-moz-range-progress{background:transparent}
 </style></head><body><main id="app"></main><div id="msg" role="status"></div><video id="video" playsinline muted aria-hidden="true"></video><script type="module">
 const $=s=>document.querySelector(s),app=$('#app'),id=()=>crypto.randomUUID();
 const safe=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -30,13 +34,16 @@ const example=(name,names)=>({id:id(),name,prep:10,cycles:3,cycleRest:null,exerc
 let workouts=await get('workouts')??[example('Evening Stretch',['Hip flexor stretch','Hamstring stretch','Calf stretch','Shoulder stretch','Seated twist']),example('Full Body Circuit',['Squats','Push-ups','Reverse lunges','Plank','Mountain climbers'])];
 put('workouts',workouts);
 let prefs={volume:75,length:300,sound:true,half:true,count:false,vibrate:false,dark:false,...await get('prefs')};
+const defaultDesk=()=>({minutes:180,frequency:30,selected:0,presets:['Mobility reset','Desk break 2','Desk break 3'].map((name,i)=>({id:id(),name,prep:0,cycles:1,cycleRest:null,exercises:(i===0?['Neck rotations','Shoulder rolls','Hip flexor stretch']:['Stretch']).map((name,j)=>({name,work:j===2?60:30,rest:0}))}))});
+let deskConfig=await get('deskConfig')??defaultDesk(),deskSession=await get('deskSession')??null,deskDraft=null;
+if(!validDeskConfig(deskConfig))deskConfig=defaultDesk();
 let session=await get('session'),draft=await get('draft'),edit,quick=false,view='',openMenu='',offline=false,list=[],last=-1,lastT=-1,frame=0,ctx,wake,canvas,stream;
 function integer(v,min){return Number.isSafeInteger(v)&&v>=min&&v<=86400}
 function valid(w){return w&&typeof w.id==='string'&&typeof w.name==='string'&&w.name.trim()&&integer(w.prep,0)&&integer(w.cycles,1)&&(w.cycleRest===null||integer(w.cycleRest,0))&&Array.isArray(w.exercises)&&w.exercises.length&&w.cycles*w.exercises.length<=100000&&w.exercises.every(e=>e&&typeof e.name==='string'&&e.name.trim()&&integer(e.work,1)&&integer(e.rest,0))}
 function sequence(w){const a=[];let time=0;function add(phase,sec,i,c,next){if(sec)a.push({phase,start:time,end:time+=sec,i,c,next})}add('Prepare',w.prep,0,1,w.exercises[0].name);for(let c=1;c<=w.cycles;c++)w.exercises.forEach((e,i)=>{const edge=i===w.exercises.length-1,done=edge&&c===w.cycles,next=done?'Finished':w.exercises[(i+1)%w.exercises.length].name;add('Work',e.work,i,c,next);if(!done)add('Rest',edge?(w.cycleRest??(w.legacyBoundary&&c%w.legacyBoundary.every===0&&integer(w.legacyBoundary.rest,0)?w.legacyBoundary.rest:e.rest)):e.rest,i,c,next)});return a}
 let enteringView=false;
-function screen(s){enteringView=view!==s;view=s;document.body.className=prefs.dark?'dark':'';app.className='';window.scrollTo(0,0)}
-function home(){if(view==='editor'&&history.state?.cadenceEditor)history.back();screen('home');app.className='library';app.innerHTML='<div class="row"><h1>Workouts</h1>'+btn('settings','Settings')+'</div>'+btn('new','＋ Create workout','create')+'<h2>Your workouts</h2>'+(draft?btn('draft','Continue draft · '+safe(draft.name||'Untitled')):'')+workouts.map((w,i)=>'<article class="panel workout" style="background:'+cardColors[Object.hasOwn(cardColors,w.color)?w.color:'Cream']+'" data-i="'+i+'"><div class="row"><div><h3>'+safe(w.name)+'</h3><small>'+w.exercises.length+' exercises · '+w.cycles+' cycles · <span class="duration">'+fmt(sequence(w).at(-1).end)+' total</span></small>'+(w.notes?'<small class="notes">'+safe(w.notes)+'</small>':'')+'</div><div class="buttons">'+btn('menu','⋯','','aria-label="Workout options"')+btn('start',icon('start'),'play','aria-label="Start '+safe(w.name)+'"')+'</div></div>'+(openMenu===w.id?'<div class="buttons">'+btn('edit','Edit')+btn('trackSaved','Track')+btn('raise','↑ Move up','',i===0?'disabled':'')+btn('lower','↓ Move down','',i===workouts.length-1?'disabled':'')+btn('copy','Duplicate')+btn('delete','Delete')+'</div>':'')+'</article>').join('')+navigation('home')}
+function screen(s){enteringView=view!==s;view=s;document.body.className=prefs.dark?'dark':'';app.className='';if(enteringView)window.scrollTo(0,0)}
+function home(){if(view==='editor'&&history.state?.cadenceEditor)history.back();screen('home');app.className='library';app.innerHTML='<div class="row"><h1>Workouts</h1>'+btn('settings','Settings')+'</div>'+btn('new','＋ Create workout','create')+'<h2>Your workouts</h2>'+(draft&&!workouts.some(w=>w.id===draft.id&&w.archived)?btn('draft','Continue draft · '+safe(draft.name||'Untitled')):'')+workouts.map((w,i)=>w.archived?'':'<article class="panel workout" style="background:'+cardColors[Object.hasOwn(cardColors,w.color)?w.color:'Cream']+'" data-i="'+i+'"><div class="row"><div><h3>'+safe(w.name)+'</h3><small>'+w.exercises.length+' exercises · '+w.cycles+' cycles · <span class="duration">'+fmt(sequence(w).at(-1).end)+' total</span></small>'+(w.notes?'<small class="notes">'+safe(w.notes)+'</small>':'')+'</div><div class="buttons">'+btn('menu','⋯','','aria-label="Workout options"')+btn('start',icon('start'),'play','aria-label="Start '+safe(w.name)+'"')+'</div></div>'+(openMenu===w.id?'<div class="buttons">'+btn('edit','Edit')+btn('trackSaved','Track')+btn('raise','↑ Move up','',!workouts.slice(0,i).some(x=>!x.archived)?'disabled':'')+btn('lower','↓ Move down','',!workouts.slice(i+1).some(x=>!x.archived)?'disabled':'')+btn('copy','Duplicate')+btn('archive','Archive')+btn('delete','Delete')+'</div>':'')+'</article>').join('')+navigation('home')}
 const field=(label,key,value,type='number')=>'<label>'+label+'<input data-key="'+key+'" type="'+type+'" value="'+safe(value??'')+'"></label>';
 let editBaseline='';
 const dirty=()=>view==='editor'&&!quick&&JSON.stringify(edit)!==editBaseline;
@@ -57,7 +64,7 @@ window.addEventListener('popstate',()=>{
   if(dirty()){history.pushState({cadenceEditor:true},'','');askLeave()}else home();
  }else if(history.state?.cadenceEditor)history.replaceState(null,'','');
 });
-function editor(){screen('editor');app.innerHTML=btn('home','‹ Workouts')+'<h1>'+(quick?'Quick start':'Workout editor')+'</h1>'+field('Workout name','name',edit.name,'text')+colourPicker()+(quick?'':field('Notes · muscles, equipment','notes',edit.notes||'','text'))+'<div class="grid">'+field('Preparation (sec)','prep',edit.prep)+field('Cycles','cycles',edit.cycles)+'</div><div class="grid time-options">'+field('Rest between cycles (sec, optional)','cycleRest',edit.cycleRest)+'<label>Exclude from workout time<input type="checkbox" role="switch" data-key="excludeFromTime" '+(edit.excludeFromTime===true?'checked':'')+'></label></div><h2>Exercises</h2>'+edit.exercises.map((e,i)=>'<section data-i="'+i+'" class="panel"><h3>Exercise '+(i+1)+'</h3>'+field('Name','name',e.name,'text')+'<div class="grid">'+field('Work (sec)','work',e.work)+field('Rest (sec)','rest',e.rest)+'</div><div class="buttons">'+btn('up','↑','','aria-label="Move up" '+(i?'':'disabled'))+btn('down','↓','','aria-label="Move down" '+(i===edit.exercises.length-1?'disabled':''))+btn('remove','Remove','',edit.exercises.length===1?'disabled':'')+'</div></section>').join('')+'<div class="buttons">'+btn('add','＋ Add exercise')+btn(quick?'begin':'save',quick?'Start timer':'Save workout','play')+'</div>'}
+function editor(){screen('editor');app.innerHTML=btn('home','‹ Workouts')+'<h1>'+(quick?'Quick start':'Workout editor')+'</h1>'+field('Workout name','name',edit.name,'text')+colourPicker()+(quick?'':field('Notes · muscles, equipment','notes',edit.notes||'','text'))+'<div class="grid">'+field('Preparation (sec)','prep',edit.prep)+field('Cycles','cycles',edit.cycles)+'</div><div class="grid time-options">'+field('Rest between cycles (sec, optional)','cycleRest',edit.cycleRest)+'<label>Stretching<input type="checkbox" role="switch" data-key="excludeFromTime" '+(edit.excludeFromTime===true?'checked':'')+'></label></div><h2>Exercises</h2>'+edit.exercises.map((e,i)=>'<section data-i="'+i+'" class="panel"><h3>Exercise '+(i+1)+'</h3>'+field('Name','name',e.name,'text')+'<div class="grid">'+field('Work (sec)','work',e.work)+field('Rest (sec)','rest',e.rest)+'</div><div class="buttons">'+btn('up','↑','','aria-label="Move up" '+(i?'':'disabled'))+btn('down','↓','','aria-label="Move down" '+(i===edit.exercises.length-1?'disabled':''))+btn('remove','Remove','',edit.exercises.length===1?'disabled':'')+'</div></section>').join('')+'<div class="buttons">'+btn('add','＋ Add exercise')+btn(quick?'begin':'save',quick?'Start timer':'Save workout','play')+'</div>'}
 function stash(){if(!quick){draft=structuredClone(edit);put('draft',draft)}}
 const cardColors={Cream:'#faf3dd',Peach:'#f4d8c5',Apricot:'#f3cead',Butter:'#f4e7ae',Blush:'#efd1d4',Rose:'#e9c7d7',Lilac:'#e0d1ed',Lavender:'#d7d7ef',Periwinkle:'#cfdaf2',Sky:'#cde4ef',Aqua:'#c9e6e3',Mint:'#d4eada',Sage:'#d9e4ce',Stone:'#e4dfd8'};
 let entries=await get('calendar')??[], completion;
@@ -95,14 +102,14 @@ function duration(s){
  return [h&&h+'h',m&&m+'m',sec&&sec+'s'].filter(Boolean).join(' ')||'0m';
 }
 function monthSummary(){
- const logs=entries.filter(e=>!isPain(e)&&e.day.startsWith(localDay(month).slice(0,7)+'-'));
+ const logs=entries.filter(e=>!isPain(e)&&!isDesk(e)&&e.day.startsWith(localDay(month).slice(0,7)+'-'));
  const total=(items,key)=>items.reduce((n,e)=>n+(e[key]??0),0);
  const runs=logs.filter(e=>e.kind==='Running'),swims=logs.filter(e=>e.kind==='Swimming'||(!e.kind&&e.name==='Swimming'&&e.color===activities.Swimming));
  const timed=runs.filter(e=>e.seconds&&e.meters),meters=total(timed,'meters');
  const pace=meters?fmt(Math.round(total(timed,'seconds')*1000/meters)).replace(/^0(?=\d:)/,'')+' /km':'—';
  return '<section class="monthStats" aria-label="Monthly totals"><div><small>Total workout time</small><strong>'+duration(total(logs.filter(e=>e.excludeFromTime!==true),'seconds'))+'</strong></div>'+
  '<div><small>Running</small><span>'+km(total(runs,'meters'))+' · '+duration(total(runs,'seconds'))+' · '+pace+' avg pace</span></div>'+
- (swims.length?'<div><small>Swimming</small><span>'+(swims.some(e=>e.meters)?total(swims,'meters').toLocaleString('en')+' m':'Distance unrecorded')+'</span></div>':'')+
+ '<div><small>Total stretching time</small><strong>'+duration(total(logs.filter(e=>e.excludeFromTime===true),'seconds'))+'</strong></div>'+(swims.some(e=>e.seconds)?'<div><small>Swimming</small><span>'+duration(total(swims,'seconds'))+'</span></div>':'')+
  (logs.some(e=>!e.kind&&!('seconds' in e))?'<small>Earlier entries have no recorded measurements.</small>':'')+'</section>';
 }
 function entryMetrics(e){
@@ -123,9 +130,9 @@ function painChoices(title,name,options){
 }
 function splitDay(items){
  const reports=items.filter(isPain).sort((a,b)=>Date.parse(b.recordedAt)-Date.parse(a.recordedAt));
- return {reports,activities:items.filter(e=>!isPain(e)),peak:severities.find(v=>reports.some(e=>e.severity===v))};
+ return {reports,activities:items.filter(e=>!isPain(e)&&!isDesk(e)),peak:severities.find(v=>reports.some(e=>e.severity===v))};
 }
-function validEntry(e){if(isPain(e))return validPain(e);return e&&typeof e.id==='string'&&e.id&&typeof e.name==='string'&&e.name.trim()&&validDay(e.day)&&Object.hasOwn(cardColors,e.color)&&(e.kind===undefined||e.kind==='Timer'||Object.hasOwn(activities,e.kind))&&[e.meters,e.seconds].every(n=>n===undefined||(Number.isSafeInteger(n)&&n>=0&&n<=1e10))}
+function validEntry(e){if(isDesk(e))return validDeskLog(e);if(isPain(e))return validPain(e);return e&&typeof e.id==='string'&&e.id&&typeof e.name==='string'&&e.name.trim()&&validDay(e.day)&&Object.hasOwn(cardColors,e.color)&&(e.kind===undefined||e.kind==='Timer'||Object.hasOwn(activities,e.kind))&&[e.meters,e.seconds].every(n=>n===undefined||(Number.isSafeInteger(n)&&n>=0&&n<=1e10))}
 async function changeEntries(change){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction('data','readwrite'),store=tx.objectStore('data'),read=store.get('calendar');
@@ -134,10 +141,10 @@ async function changeEntries(change){
   tx.oncomplete=()=>{entries=updated;resolve()};tx.onabort=()=>reject(tx.error);
  });
 }
-function mergeEntries(items){return changeEntries(old=>[...new Map([...items,...old].map(e=>[e.id,e])).values()])}
-const navIcons={home:'M3 6h18M3 12h18M3 18h12',calendar:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4'};
+function mergeEntries(items){return changeEntries(old=>{const merged=new Map(items.map(e=>[e.id,e]));for(const e of old){const incoming=merged.get(e.id);if(isDesk(e)&&isDesk(incoming)&&(e.status==='in progress'&&incoming.status!=='in progress'||(e.status==='in progress')===(incoming.status==='in progress')&&Date.parse(incoming.endedAt)>Date.parse(e.endedAt)))continue;merged.set(e.id,e)}return [...merged.values()]})}
+const navIcons={desk:'M3 4h18v13H3z M9 21h6 M12 17v4',home:'M3 6h18M3 12h18M3 18h12',calendar:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4'};
 function navigation(active){
- return '<nav class="tabs'+(enteringView?' arriving':'')+'" aria-label="Main navigation">'+Object.entries(navIcons).map(([key,path])=>btn(key,'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'+(key==='home'?'Workouts':'Calendar'),'',active===key?'aria-current="page"':'')).join('')+'</nav>';
+ return '<nav class="tabs'+(enteringView?' arriving':'')+'" aria-label="Main navigation">'+Object.entries(navIcons).map(([key,path])=>btn(key,'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'+(key==='home'?'Workouts':key==='desk'?'Desk Break':'Calendar'),'',active===key?'aria-current="page"':'')).join('')+'</nav>';
 }
 let scrollMark=0;
 window.addEventListener('scroll',()=>{
@@ -193,10 +200,171 @@ const stages={Prepare:[550,false,'Preparation'],Work:[660,false,'Work begins'],R
 const voices=['Original','Low bell','High chime','Soft pair','Off'];
 function cue(stage){let [freq,pair]=stages[stage];const voice=prefs['cue'+stage];if(voice==='Off')return;if(voice==='Low bell')freq=370;if(voice==='High chime')freq=990;if(voice==='Soft pair'){freq=590;pair=true}beep(freq,pair)}
 function cueSettings(){return Object.entries(stages).map(([k,v])=>'<div class="cue"><label>'+v[2]+'<select data-voice="'+k+'">'+voices.map(x=>'<option '+(prefs['cue'+k]===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+btn('listen','▶','','aria-label="Preview '+v[2]+'" data-stage="'+k+'"')+'</div>').join('')}
-function settings(){screen('settings');app.innerHTML=btn('home','‹ Workouts')+'<h1>Settings</h1><section class="panel"><h2>Sound & cues</h2>'+[['volume','Beep volume',0,100,1,'%'],['length','Beep length',120,800,10,' ms']].map(([k,label,min,max,step,u])=>'<label>'+label+' · <output id="'+k+'">'+prefs[k]+u+'</output><input type="range" data-pref="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+prefs[k]+'"></label>').join('')+btn('preview','Preview sound')+[['sound','Sounds'],...('audioSession' in navigator?[['mediaAudio','Play cues in Silent mode (may interrupt other audio)']]:[]),['half','Halfway double beep during work'],['count','Final three countdown beeps'],['vibrate','Vibration where supported'],['dark','Dark workout library']].map(([k,l])=>'<label><input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'> '+l+'</label>').join('')+cueSettings()+'</section>'+'<section class="panel"><h2>Workout backup</h2><p>Browser storage can be cleared. Save a copy of your workouts and preferences.</p>'+btn('export','Export JSON')+'<label>Import workouts<input id="import" type="file" accept=".json,application/json"></label></section><section class="panel"><h2>Calendar backup</h2><p>Activities and knee pain reports, including notes.</p>'+btn('exportCalendar','Export calendar JSON')+'<label>Import calendar<input id="importCalendar" type="file" accept=".json,application/json"></label></section><small id="offline">'+(offline?'Ready for offline use':'Preparing offline access')+'</small>'}
-app.oninput=e=>{const el=e.target,key=el.dataset.key,k=el.dataset.pref;if(k){prefs[k]=el.type==='checkbox'?el.checked:Number(el.value);put('prefs',prefs);if($('#'+k))$('#'+k).textContent=prefs[k]+(k==='volume'?'%':' ms');if(k==='mediaAudio')mediaAudio();if(k==='dark')settings()}if(key){const row=el.closest('[data-i]');(row?edit.exercises[Number(row.dataset.i)]:edit)[key]=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?(key==='cycleRest'?null:''):Number(el.value)):el.value;stash()}};
+function settings(){screen('settings');app.innerHTML=btn('home','‹ Workouts')+'<h1>Settings</h1><section class="panel"><h2>Sound & cues</h2>'+[['volume','Beep volume',0,100,1,'%'],['length','Beep length',120,800,10,' ms']].map(([k,label,min,max,step,u])=>'<label>'+label+' · <output id="'+k+'">'+prefs[k]+u+'</output><input type="range" data-pref="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+prefs[k]+'" style="--range:'+((prefs[k]-min)/(max-min)*100)+'%"></label>').join('')+btn('preview','Preview sound')+[['sound','Sounds'],...('audioSession' in navigator?[['mediaAudio','Play cues in Silent mode (may interrupt other audio)']]:[]),['half','Halfway double beep during work'],['count','Final three countdown beeps'],['vibrate','Vibration where supported'],['dark','Dark workout library']].map(([k,l])=>'<label><input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'> '+l+'</label>').join('')+cueSettings()+'</section>'+archiveSettings()+deskSettings()+'<section class="panel"><h2>Workout backup</h2><p>Browser storage can be cleared. Save a copy of your workouts and preferences.</p>'+btn('export','Export JSON')+'<label>Import workouts<input id="import" type="file" accept=".json,application/json"></label></section><section class="panel"><h2>Calendar backup</h2><p>Activities and knee pain reports, including notes.</p>'+btn('exportCalendar','Export calendar JSON')+'<label>Import calendar<input id="importCalendar" type="file" accept=".json,application/json"></label></section><small id="offline">'+(offline?'Ready for offline use':'Preparing offline access')+'</small>'}
+app.oninput=e=>{const el=e.target,key=el.dataset.key,k=el.dataset.pref;if(k){if(el.type==='range')el.style.setProperty('--range',(100*(Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min)))+'%');prefs[k]=el.type==='checkbox'?el.checked:Number(el.value);put('prefs',prefs);if($('#'+k))$('#'+k).textContent=prefs[k]+(k==='volume'?'%':' ms');if(k==='mediaAudio')mediaAudio();if(k==='dark')settings();if(k==='deskAlarms'&&!el.checked)deskAlarmSync(true)}if(el.dataset.deskField){deskInput(el);return}if(key){const row=el.closest('[data-i]');(row?edit.exercises[Number(row.dataset.i)]:edit)[key]=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?(key==='cycleRest'?null:''):Number(el.value)):el.value;stash()}};
+function keepPosition(index,cmd,top){
+ const el=app.querySelector('[data-i="'+index+'"] [data-action="'+cmd+'"]');
+ if(!el)return;window.scrollBy(0,el.getBoundingClientRect().top-top);
+ if(!el.disabled)el.focus({preventScroll:true});
+}
+function archiveSettings(){
+ const archived=workouts.filter(w=>w.archived);
+ return '<section class="panel"><h2>Archived workouts</h2>'+(archived.length?archived.map(w=>'<div class="row"><span>'+safe(w.name)+'</span>'+btn('restoreArchived','Restore','','data-id="'+safe(w.id)+'"')+'</div>').join(''):'<small>No archived workouts</small>')+'</section>';
+}
+const isDesk=e=>e?.kind==='Desk session';
+function validDeskLog(e){
+ return e&&typeof e.id==='string'&&!!e.id&&validDay(e.day)&&typeof e.name==='string'&&e.name==='Desk session'&&Number.isFinite(Date.parse(e.startedAt))&&Number.isFinite(Date.parse(e.endedAt))&&Array.isArray(e.breaks)&&Array.isArray(e.pauses)&&Number.isFinite(e.elapsedSeconds)&&e.elapsedSeconds>=0;
+}
+function validDeskConfig(c){
+ return c&&Number.isInteger(c.minutes)&&c.minutes>=5&&c.minutes<=720&&Number.isInteger(c.frequency)&&c.frequency>=1&&c.frequency<=120&&Number.isInteger(c.selected)&&c.selected>=0&&c.selected<3&&Array.isArray(c.presets)&&c.presets.length===3&&c.presets.every(valid);
+}
+function saveDeskConfig(){put('deskConfig',deskConfig)}
+const deskFmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const deskClock=s=>s>=3600?deskFmt(s):fmt(Math.max(0,Math.ceil(s)));
+const deskDuration=m=>Math.floor(m/60)?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m';
+const deskIcon=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+const deskPencil=deskIcon('M12 20h9M16 4l4 4L8 20H4v-4z');
+function deskSettings(){
+ return '<section class="panel"><h2>Desk Break alarms</h2><label><input type="checkbox" data-pref="deskAlarms" '+(prefs.deskAlarms?'checked':'')+'> Use iPhone Clock alarms via Shortcuts</label><small>Optional. Install the Cadence Desk Alarms shortcut first. Only Cadence-labelled alarms should be changed. After returning from Shortcuts, check Clock to confirm the schedule.</small><details><summary>Shortcut setup</summary><ol><li>Create a shortcut named <strong>Cadence Desk Alarms</strong>.</li><li>Read Shortcut Input as a dictionary and get the <code>times</code> value.</li><li>Find and remove only alarms with the exact label <strong>Cadence Desk Break</strong>.</li><li>Repeat for each time in the list and create a Clock alarm with that same label.</li><li>Return to Cadence, turn on Clock alarms, and test a short desk session. Verify the alarms in Clock before relying on them.</li></ol></details>'+btn('deskAlarm','Sync or clear Cadence alarms')+'</section>';
+}
+function deskInput(el){
+ const k=el.dataset.deskField;
+ if(k==='minutes'||k==='frequency'){deskConfig[k]=Number(el.value);saveDeskConfig();return}
+ if(!deskDraft)return;
+ const row=el.closest('[data-i]'),target=row?deskDraft.exercises[Number(row.dataset.i)]:deskDraft;
+ target[k]=el.type==='number'?(el.value===''?'':Number(el.value)):el.value;
+}
+function deskList(w){
+ return '<ul class="desk-list">'+w.exercises.map(e=>'<li><span>'+safe(e.name)+'</span><span>'+e.work+'s'+(e.rest?' · '+e.rest+'s rest':'')+'</span></li>').join('')+'</ul>';
+}
+function deskSelect(label,key,values,format){
+ return '<label>'+label+'<select data-desk-field="'+key+'">'+values.map(m=>'<option value="'+m+'" '+(deskConfig[key]===m?'selected':'')+'>'+format(m)+'</option>').join('')+'</select></label>';
+}
+function deskSetup(){
+ screen('desk');app.className='desk';
+ const w=deskConfig.presets[deskConfig.selected];
+ const mins=Array.from({length:144},(_,i)=>(i+1)*5);if(!mins.includes(deskConfig.minutes))mins.push(deskConfig.minutes),mins.sort((a,b)=>a-b);
+ app.innerHTML='<div class="row"><h1>Desk Break</h1>'+btn('settings','Settings')+'</div><div class="desk-setup">'+deskSelect('Desk time','minutes',mins,deskDuration)+deskSelect('Break every','frequency',Array.from({length:120},(_,i)=>i+1),m=>m+'m')+'</div><div class="row"><h2>Routine</h2><div class="desk-presets" aria-label="Select routine">'+deskConfig.presets.map((_,i)=>btn('deskPreset',i+1,'','data-index="'+i+'" aria-pressed="'+(deskConfig.selected===i)+'"')).join('')+'</div></div><div class="row desk-routine-title"><h3>'+safe(w.name)+'</h3>'+btn('deskEdit',deskPencil+' Edit','desk-edit')+'</div>'+deskList(w)+btn('deskStart','▶ Start desk session','desk-primary')+navigation('desk');
+}
+function deskEditor(){
+ screen('deskEditor');app.className='desk-editor';
+ const f=(label,key,val,type='number')=>'<label>'+label+'<input type="'+type+'" data-desk-field="'+key+'" value="'+safe(val)+'" '+(type==='number'?'min="'+(key==='work'?1:0)+'" step="1"':'')+'></label>';
+ app.innerHTML=btn('deskCancel','‹ Desk Break')+'<h1>Edit routine '+(deskConfig.selected+1)+'</h1>'+f('Routine name','name',deskDraft.name,'text')+'<h2>Exercises</h2>'+deskDraft.exercises.map((e,i)=>'<section class="panel" data-i="'+i+'">'+f('Exercise name','name',e.name,'text')+'<div class="grid">'+f('Work (sec)','work',e.work)+f('Rest (sec)','rest',e.rest)+'</div><div class="buttons">'+btn('deskUp','↑','','aria-label="Move exercise up" '+(i===0?'disabled':''))+btn('deskDown','↓','','aria-label="Move exercise down" '+(i===deskDraft.exercises.length-1?'disabled':''))+btn('deskRemove','Remove','',deskDraft.exercises.length===1?'disabled':'')+'</div></section>').join('')+'<div class="buttons">'+btn('deskAdd','＋ Add exercise')+btn('deskSave','Save routine','play')+'</div>';
+}
+const deskElapsed=(s=deskSession,now=Date.now())=>Math.max(0,(s.pausedAt??now)-s.startedAt-s.pausedMs);
+const deskEndTime=s=>s.startedAt+s.totalMs+s.pausedMs;
+const deskDueAt=(s,b)=>b.scheduledAt??(s.startedAt+b.offsetMs+s.pausedMs);
+const nextDeskBreak=s=>s.breaks.find(b=>b.status==='due'||b.status==='scheduled');
+const deskActiveBreak=s=>s.breaks.find(b=>b.status==='active');
+function persistDesk(){put('deskSession',deskSession)}
+function deskPlan(total,interval,routineMs){
+ const events=[];for(let t=interval;t+routineMs<=total&&t<total;t+=interval)events.push({originalOffsetMs:t,offsetMs:t,status:'scheduled',plannedSeconds:routineMs/1000});return events;
+}
+function deskStart(){
+ if(session||deskSession)return;
+ const w=deskConfig.presets[deskConfig.selected],total=deskConfig.minutes*60000,interval=deskConfig.frequency*60000,routine=sequence(w).at(-1).end*1000;
+ if(routine>=interval){say('Choose a break routine shorter than the break frequency.');return}
+ if(!deskPlan(total,interval,routine).length){say('Choose a longer session or shorter break frequency.');return}
+ audio();deskSession={id:id(),startedAt:Date.now(),totalMs:total,intervalMs:interval,pausedMs:0,pausedAt:null,pauses:[],routine:structuredClone(w),breaks:deskPlan(total,interval,routine)};
+ for(const b of deskSession.breaks)b.scheduledAt=deskDueAt(deskSession,b);persistDesk();deskScreen();deskAlarmSync();
+}
+function deskArc(from,to,r=45){
+ if(to<=from)return '';
+ const angle=f=>(-110-320*f)*Math.PI/180;
+ const p=f=>[50+r*Math.cos(angle(f)),50+r*Math.sin(angle(f))].map(x=>x.toFixed(3)).join(' ');
+ return 'M '+p(from)+' A '+r+' '+r+' 0 '+((to-from)*320>180?1:0)+' 0 '+p(to);
+}
+function deskRing(s){
+ const breaks=s.breaks.filter(b=>!['skipped','missed'].includes(b.status)).map(b=>'<path d="'+deskArc(Math.min(1,b.offsetMs/s.totalMs),Math.min(1,(b.offsetMs+b.plannedSeconds*1000)/s.totalMs))+'" fill="none" stroke="#68836a" stroke-width="4" stroke-linecap="round"/>').join('');
+ return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="'+deskArc(0,1)+'" stroke="#c6d6bc" fill="none" stroke-width="4" stroke-linecap="round"/>'+breaks+'<path id="deskProgress" d="" fill="none" stroke="#556a54" stroke-width="1.3" stroke-linecap="round"/></svg>';
+}
+function deskScreen(){
+ if(!deskSession){deskSetup();return}
+ const s=deskSession,b=nextDeskBreak(s);
+ if(s.pendingLog){screen('desk');app.className='desk';app.innerHTML='<h1>Desk Break</h1><p>Desk history is waiting to be saved.</p>'+btn('deskRetry','Retry save','desk-primary')+navigation('desk');return}
+ if(s.pausedAt===null&&b?.status==='due'){deskDue();return}
+ screen('desk');app.className='desk desk-running';app.innerHTML='<h1>Desk Break</h1><div class="desk-dial">'+deskRing(s)+'<div class="desk-digits"><span id="deskRemaining" class="desk-main-time"></span><small>Session remaining</small><span id="deskNext" class="desk-sub-time"></span><small id="deskNextLabel">Until next break</small></div></div><p class="desk-count" id="deskCount"></p><div class="desk-actions">'+btn('deskPause',s.pausedAt===null?'Ⅱ Pause':'▶ Resume','desk-primary')+btn('deskEnd','□ End session','desk-end')+'</div>'+(prefs.deskAlarms?btn('deskAlarm','Sync iPhone alarms','desk-alarm'):'')+navigation('desk');deskUpdate();
+}
+function deskDue(){
+ screen('deskDue');document.body.classList.add('desk-due');app.className='desk';const s=deskSession,w=s.routine;
+ app.innerHTML='<svg class="desk-bell" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M50 13v-5M20 61c7-6 10-10 10-27a20 20 0 0 1 40 0c0 17 3 21 10 27l3 7H17zM42 77a8 8 0 0 0 16 0M12 26l-5-7M88 26l5-7"/></svg><h1>Time for a break</h1><section class="panel"><h3>'+safe(w.name)+'</h3><span>'+duration(sequence(w).at(-1).end)+'</span></section>'+btn('deskBeginBreak','▶ Start break','desk-primary')+'<div class="desk-actions">'+btn('deskSnooze','◷ Snooze 5 min')+btn('deskSkip','× Skip')+'</div>'+btn('deskEnd','End session','desk-alarm')+navigation('desk');
+}
+function deskUpdate(){
+ const s=deskSession;if(!s||!$('#deskRemaining'))return;const remaining=Math.max(0,s.totalMs-deskElapsed(s)),b=nextDeskBreak(s);
+ $('#deskRemaining').textContent=deskFmt(remaining/1000);$('#deskNext').textContent=b?deskClock((b.offsetMs-deskElapsed(s))/1000):'—';
+ $('#deskNextLabel').textContent=b?'Until next break':'No more scheduled breaks';
+ $('#deskCount').textContent=s.pausedAt!==null?'Paused':b?'Break '+(s.breaks.indexOf(b)+1)+' of '+s.breaks.length:'All breaks accounted for';
+ $('#deskProgress').setAttribute('d',deskArc(0,Math.min(1,deskElapsed(s)/s.totalMs),40));
+}
+function deskLog(s,status,now=Date.now()){
+ const ended=Math.max(s.startedAt,Math.min(now,deskEndTime(s)+(s.pausedAt!==null?now-s.pausedAt:0)));
+ const breaks=s.breaks.map(b=>({...b,scheduledAt:new Date(deskDueAt(s,b)).toISOString()}));
+ const active=deskElapsed(s,ended)/1000,breakSeconds=breaks.reduce((sum,b)=>sum+(b.startedAt?Math.max(0,((b.endedAt??ended)-b.startedAt)/1000):0),0);
+ return {id:s.id,kind:'Desk session',name:'Desk session',hidden:true,excludeFromTime:true,day:localDay(new Date(s.startedAt)),startedAt:new Date(s.startedAt).toISOString(),endedAt:new Date(ended).toISOString(),plannedSeconds:s.totalMs/1000,elapsedSeconds:Math.min(active,s.totalMs/1000),deskTimeBasis:'Elapsed session minus logged breaks and pauses; not a posture sensor',estimatedDeskSeconds:Math.max(0,Math.min(active,s.totalMs/1000)-breakSeconds),breakSeconds,status,routine:structuredClone(s.routine),pauses:structuredClone(s.pauses),breaks};
+}
+async function calendarExport(){
+ const history=await get('calendar')??[];if(!deskSession)return history;
+ return [...history.filter(e=>e.id!==deskSession.id),deskSession.pendingLog??deskLog(deskSession,'in progress')];
+}
+function finishDeskExercise(done){
+ const s=deskSession,b=s&&deskActiveBreak(s),now=Date.now()-(done?Math.max(0,elapsed()-list.at(-1).end)*1000:0);
+ if(b){b.endedAt=Math.min(now,deskEndTime(s));b.status=done?'completed':'ended early';b.actualSeconds=Math.max(0,(b.endedAt-b.startedAt)/1000);b.timerSeekDeltaSeconds=session?.seekDelta??0}
+ session=null;persist();cancelAnimationFrame(frame);wake?.release();cleanMini();persistDesk();
+ if(s&&deskElapsed(s)>=s.totalMs){deskFinish('completed');return}
+ if(done)cue('Finish');deskScreen();deskTick();
+}
+async function deskFinish(status){
+ const s=deskSession;if(!s)return;const now=Date.now(),end=Math.min(now,deskEndTime(s)+(s.pausedAt!==null?now-s.pausedAt:0));
+ for(const b of s.breaks){if(b.status==='active'){b.status='ended early';b.endedAt=end;b.actualSeconds=Math.max(0,(end-b.startedAt)/1000)}else if(b.status==='due'||b.status==='scheduled'){b.status=b.offsetMs<=deskElapsed(s,end)?'missed':'cancelled'}}
+ if(s.pausedAt!==null)s.pauses.push({startedAt:s.pausedAt,endedAt:end});
+ const log=s.pendingLog??deskLog(s,status,end);s.pendingLog=log;put('deskSession',s);deskSession=null;
+ if(session?.deskBreak){session=null;persist();cancelAnimationFrame(frame);wake?.release();cleanMini()}
+ if(['desk','deskDue','timer'].includes(view))deskSetup();
+ try{await changeEntries(old=>[...old.filter(e=>e.id!==log.id),log]);if(!deskSession)persistDesk();say('Desk session saved')}catch{say('Desk history is pending. Reopen Cadence to retry.');deskSession=s;persistDesk();if(view==='desk')deskScreen()}
+}
+function deskTick(){
+ const s=deskSession;if(!s)return;
+ if(s.pendingLog)return;
+ if(s.pausedAt!==null){deskUpdate();return}
+ const t=deskElapsed(s);if(t>=s.totalMs){if(session?.deskBreak&&elapsed()>=list.at(-1)?.end){finishDeskExercise(true)}else deskFinish('completed');return}
+ if(deskActiveBreak(s))return;
+ const due=s.breaks.filter(b=>['scheduled','due'].includes(b.status)&&b.offsetMs<=t);
+ if(due.length){let changed=false;for(const b of due.slice(0,-1)){b.status='missed';changed=true}
+ const b=due.at(-1);if(b.status!=='due'){b.status='due';b.notifiedAt=Date.now();changed=true;cue('Finish');if(prefs.vibrate)navigator.vibrate?.([120,80,120]);if(view==='desk')deskDue();else say('Time for a desk break')}
+ if(changed)persistDesk()}
+ deskUpdate();
+}
+function deskAlarmSync(force=false){
+ if(!force&&!prefs.deskAlarms)return;
+ const s=deskSession;const times=prefs.deskAlarms&&s&&s.pausedAt===null?s.breaks.filter(b=>b.status==='scheduled').map(b=>Math.ceil(deskDueAt(s,b)/60000)*60000).filter(t=>t>Date.now()).map(t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false})):[];
+ const payload=JSON.stringify({times,labelPrefix:'Cadence Desk Break'});
+ if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){say('Run alarm sync on your iPhone.');return}
+ location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Cadence Desk Alarms')+'&input=text&text='+encodeURIComponent(payload);
+}
+async function deskAction(cmd,b){
+ const s=deskSession,i=Number(b.closest('[data-i]')?.dataset.i);
+ switch(cmd){
+ case 'desk':deskScreen();break;
+ case 'deskPreset':deskConfig.selected=Number(b.dataset.index);saveDeskConfig();deskSetup();break;
+ case 'deskEdit':deskDraft=structuredClone(deskConfig.presets[deskConfig.selected]);deskEditor();break;
+ case 'deskCancel':if(!deskDraft||confirm('Discard unsaved routine changes?')){deskDraft=null;deskSetup()}break;
+ case 'deskAdd':deskDraft.exercises.push({name:'',work:30,rest:0});deskEditor();app.querySelector('section:last-of-type input')?.focus();break;
+ case 'deskRemove':if(deskDraft.exercises.length>1){deskDraft.exercises.splice(i,1);deskEditor()}break;
+ case 'deskUp':case 'deskDown':{const j=i+(cmd==='deskUp'?-1:1),top=b.getBoundingClientRect().top,a=deskDraft.exercises;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];deskEditor();keepPosition(j,cmd,top)}break}
+ case 'deskSave':if(!valid(deskDraft)){say('Enter exercise names and valid durations.');break}deskConfig.presets[deskConfig.selected]=deskDraft;saveDeskConfig();deskDraft=null;deskSetup();break;
+ case 'deskStart':deskStart();break;
+ case 'deskPause':if(!s)break;if(s.pausedAt===null)s.pausedAt=Date.now();else{const now=Date.now();s.pauses.push({startedAt:s.pausedAt,endedAt:now});const delta=now-s.pausedAt;s.pausedMs+=delta;s.pausedAt=null;for(const event of s.breaks)if(['scheduled','due'].includes(event.status))event.scheduledAt=(event.scheduledAt??s.startedAt+event.offsetMs+s.pausedMs-delta)+delta}persistDesk();deskScreen();deskAlarmSync();break;
+ case 'deskBeginBreak':{const next=s&&nextDeskBreak(s);if(!next||next.status!=='due')break;next.status='active';next.startedAt=Date.now();persistDesk();begin(s.routine,true);break}
+ case 'deskSkip':{const next=s&&nextDeskBreak(s);if(!next||next.status!=='due')break;next.status='skipped';next.skippedAt=Date.now();persistDesk();deskScreen();deskAlarmSync();break}
+ case 'deskSnooze':{const next=s&&nextDeskBreak(s);if(!next||next.status!=='due')break;const offset=deskElapsed(s)+300000,following=s.breaks[s.breaks.indexOf(next)+1];if(offset+next.plannedSeconds*1000>Math.min(s.totalMs,following?.offsetMs??s.totalMs)){say('Not enough time to snooze this break.');break}next.offsetMs=offset;next.scheduledAt=s.startedAt+offset+s.pausedMs;next.snoozes=(next.snoozes??0)+1;next.status='scheduled';persistDesk();deskScreen();deskAlarmSync();break}
+ case 'deskEnd':if(s&&confirm('End this desk session?')){const clear=prefs.deskAlarms;const result=deskFinish('ended early');if(clear)deskAlarmSync(true);await result}break;
+ case 'deskRetry':if(s?.pendingLog)await deskFinish(s.pendingLog.status);break;
+ case 'deskAlarm':deskAlarmSync(true);break;
+ }
+}
+
 function importOne(w,v){if(v===2)return w;if(!integer(w.rounds,1)||!integer(w.sets,1))throw Error();return {...w,cycles:w.rounds*w.sets,cycleRest:null,legacyBoundary:w.sets>1&&integer(w.setRest,0)?{every:w.rounds,rest:w.setRest}:undefined}}
-app.onchange=async e=>{if(e.target.id==='activityType'){$('#measurements').innerHTML=measurementFields(e.target.value);return}if(e.target.dataset.voice){prefs['cue'+e.target.dataset.voice]=e.target.value;put('prefs',prefs);return}if(!['import','importCalendar'].includes(e.target.id)||!e.target.files[0])return;try{const data=JSON.parse(await e.target.files[0].text());if(e.target.id==='importCalendar'){if(data.version!==2||!Array.isArray(data.calendar)||!data.calendar.every(validEntry))throw Error();await mergeEntries(data.calendar);settings();say('Calendar imported');return}if(![1,2].includes(data.version)||!Array.isArray(data.workouts))throw Error();const incoming=data.workouts.map(w=>importOne(w,data.version));if(!incoming.every(valid))throw Error();const merged=new Map(workouts.map(w=>[w.id,w]));for(const w of incoming){if(merged.has(w.id)&&JSON.stringify(merged.get(w.id))!==JSON.stringify(w))w.id=id();merged.set(w.id,w)}workouts=[...merged.values()];put('workouts',workouts);const p=data.preferences||{};for(const k of Object.keys(stages))if(voices.includes(p['cue'+k]))prefs['cue'+k]=p['cue'+k];for(const k of ['sound','half','count','vibrate','dark','mediaAudio'])if(typeof p[k]==='boolean')prefs[k]=p[k];if(p.theme==='Dark')prefs.dark=true;for(const [k,min,max] of [['volume',0,100],['length',120,800]])if(Number.isInteger(p[k])&&p[k]>=min&&p[k]<=max)prefs[k]=p[k];put('prefs',prefs);settings();say('Backup imported')}catch{say('Invalid Cadence backup. Check the file and try again.')}};
+app.onchange=async e=>{if(e.target.id==='activityType'){$('#measurements').innerHTML=measurementFields(e.target.value);return}if(e.target.dataset.voice){prefs['cue'+e.target.dataset.voice]=e.target.value;put('prefs',prefs);return}if(!['import','importCalendar'].includes(e.target.id)||!e.target.files[0])return;try{const data=JSON.parse(await e.target.files[0].text());if(e.target.id==='importCalendar'){if(data.version!==2||!Array.isArray(data.calendar)||!data.calendar.every(validEntry))throw Error();await mergeEntries(data.calendar);settings();say('Calendar imported');return}if(![1,2].includes(data.version)||!Array.isArray(data.workouts))throw Error();const incoming=data.workouts.map(w=>importOne(w,data.version));if(!incoming.every(valid))throw Error();const merged=new Map(workouts.map(w=>[w.id,w]));for(const w of incoming){if(merged.has(w.id)){const existing=merged.get(w.id);const core=x=>JSON.stringify({...x,archived:undefined});if(core(existing)===core(w))continue;if(JSON.stringify(existing)!==JSON.stringify(w))w.id=id()}merged.set(w.id,w)}workouts=[...merged.values()];put('workouts',workouts);if(validDeskConfig(data.deskConfig)){deskConfig=structuredClone(data.deskConfig);put('deskConfig',deskConfig)}const p=data.preferences||{};for(const k of Object.keys(stages))if(voices.includes(p['cue'+k]))prefs['cue'+k]=p['cue'+k];for(const k of ['sound','half','count','vibrate','dark','mediaAudio'])if(typeof p[k]==='boolean')prefs[k]=p[k];if(p.theme==='Dark')prefs.dark=true;for(const [k,min,max] of [['volume',0,100],['length',120,800]])if(Number.isInteger(p[k])&&p[k]>=min&&p[k]<=max)prefs[k]=p[k];put('prefs',prefs);settings();say('Backup imported')}catch{say('Invalid Cadence backup. Check the file and try again.')}};
 function audio(){mediaAudio();try{if(!ctx||ctx.state==='closed'){ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.onstatechange=()=>{if(ctx?.state==='interrupted'||ctx?.state==='suspended')recover()}}return ctx.resume().catch(()=>{})}catch{return Promise.resolve()}}
 let recovery=0;
 // An interrupted audio clock can stay frozen even while its state reads "running".
@@ -230,7 +398,7 @@ const elapsed=()=>session.offset+(session.since===null?0:Math.max(0,Date.now()-s
 function locate(t){let lo=0,hi=list.length;while(lo<hi){const m=Math.floor((lo+hi)/2);if(list[m].end<=t)lo=m+1;else hi=m}return lo}
 const persist=()=>put('session',session);
 async function lock(){if(session?.since!=null&&!document.hidden)try{wake=await navigator.wakeLock?.request('screen')}catch{}}
-function begin(w){audio();session={logId:id(),w:structuredClone(w),offset:0,since:Date.now()};persist();live()}
+function begin(w,deskBreak=false){audio();session={logId:id(),w:structuredClone(w),offset:0,since:Date.now(),deskBreak};persist();live()}
 function live(){screen('timer');list=sequence(session.w);last=-1;lastT=-1;app.className='live';document.body.className='phase';app.innerHTML='<div class="track" role="progressbar" aria-label="Overall workout progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="eyebrow" id="position"></div><span class="sr" id="phase"></span><h1 id="name" aria-live="polite"></h1><div class="dial"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#29362b24" stroke-width="3"/><circle id="arc" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100" stroke-linecap="round" fill="none" stroke="#344037" stroke-width="3"/></svg><span class="time"></span></div><div id="next"></div><div class="transport">'+btn('prev',icon('prev'),'','aria-label="Previous interval"')+btn('pause',icon('pause'),'main','aria-label="Pause"')+btn('skip',icon('skip'),'','aria-label="Skip interval"')+'</div>'+'<footer>'+btn('end','End workout','end')+btn('float',pipIcon,'float','aria-label="Float timer"')+'</footer>';tick();animate();lock()}
 function animate(){cancelAnimationFrame(frame);if(!session||document.hidden)return;const t=elapsed(),p=list[locate(t)];if(p)$('#arc').style.strokeDashoffset=100*Math.max(0,(t-p.start)/(p.end-p.start));if(session.since!==null)frame=requestAnimationFrame(animate)}
 function tick(){if(!session)return;const t=elapsed(),i=locate(t),p=list[i],w=session.w;if(!p){finish(true);return}const paused=session.since===null,left=p.end-t;const change=i!==last;if(change){document.body.style.setProperty('--phase',colors[p.phase]);$('#name').textContent=p.phase==='Work'?w.exercises[p.i].name:p.phase==='Rest'?'Recover':'Get ready';$('#position').textContent='Exercise '+(p.i+1)+' of '+w.exercises.length+' · Cycle '+p.c+' of '+w.cycles;$('#next').textContent='Up next · '+p.next;if(!paused&&t-p.start<1){cue(p.phase);if(prefs.vibrate)navigator.vibrate?.(70)}}else if(!paused&&t-lastT<1.25){const mid=(p.start+p.end)/2;if(p.phase==='Work'&&prefs.half&&lastT<mid&&t>=mid)cue('Half');else if(prefs.count&&Math.ceil(left)<=3&&Math.ceil(left)<Math.ceil(p.end-lastT))cue('Count')}
@@ -361,10 +529,10 @@ async function float(){
     }
   }
 }
-function finish(done){const w=session.w;
- completion=done?{id:session.logId??id(),name:w.name,kind:'Timer',excludeFromTime:w.excludeFromTime===true,seconds:Math.max(0,Math.round(list.at(-1).end-(session.seekDelta??0))),color:Object.hasOwn(cardColors,w.color)?w.color:'Cream',day:localDay(new Date(Date.now()-Math.max(0,elapsed()-list.at(-1).end)*1000))}:null;
+function finish(done){const w=session.w;if(session.deskBreak){finishDeskExercise(done);return}
+ completion=done?{id:session.logId??id(),name:w.name,workoutId:w.id,workoutSnapshot:structuredClone(w),recordedAt:new Date().toISOString(),kind:'Timer',excludeFromTime:w.excludeFromTime===true,seconds:Math.max(0,Math.round(list.at(-1).end-(session.seekDelta??0))),color:Object.hasOwn(cardColors,w.color)?w.color:'Cream',day:localDay(new Date(Date.now()-Math.max(0,elapsed()-list.at(-1).end)*1000))}:null;
  session=null;persist();cancelAnimationFrame(frame);wake?.release();cleanMini();screen('done');app.className='finished';app.innerHTML='<h1>'+(done?'Workout complete':'Workout ended')+'</h1>'+btn('home','Back to workouts')+(done?btn('track','Track Workout'):'');if(done)cue('Finish')}
-app.onclick=async e=>{const b=e.target.closest('[data-action]');if(!b)return;const cmd=b.dataset.action,i=Number(b.closest('[data-i]')?.dataset.i),w=workouts[i];if(['addPain','savePain','painDetails','calendar','monthBack','monthNext','day','entry','removeEntry','addActivity','logActivity','track'].includes(cmd)){try{await calendarAction(cmd,b)}catch{b.disabled=false;say('Could not save or load calendar. Please retry.')}return}switch(cmd){
+app.onclick=async e=>{const b=e.target.closest('[data-action]');if(!b)return;const cmd=b.dataset.action,i=Number(b.closest('[data-i]')?.dataset.i),w=workouts[i];if(cmd.startsWith('desk')){try{await deskAction(cmd,b)}catch(err){console.error(err);say('Could not complete the desk action. Please retry.')}return}if(['addPain','savePain','painDetails','calendar','monthBack','monthNext','day','entry','removeEntry','addActivity','logActivity','track'].includes(cmd)){try{await calendarAction(cmd,b)}catch{b.disabled=false;say('Could not save or load calendar. Please retry.')}return}switch(cmd){
 case 'home':openMenu='';if(view==='editor')askLeave();else home();break;
 case 'stay':app.querySelector('dialog')?.close();break;
 case 'discard':draft=null;put('draft',null);home();break;
@@ -373,7 +541,7 @@ case 'settings':settings();break;
 case 'trackSaved':{
  if(!w||b.disabled)break;
  b.disabled=true;
- const entry={id:id(),day:selectedDay,name:w.name,kind:'Timer',excludeFromTime:w.excludeFromTime===true,color:Object.hasOwn(cardColors,w.color)?w.color:'Cream',seconds:sequence(w).at(-1).end};
+ const entry={id:id(),day:selectedDay,name:w.name,workoutId:w.id,workoutSnapshot:structuredClone(w),recordedAt:new Date().toISOString(),kind:'Timer',excludeFromTime:w.excludeFromTime===true,color:Object.hasOwn(cardColors,w.color)?w.color:'Cream',seconds:sequence(w).at(-1).end};
  try{
   await mergeEntries([entry]);
   b.textContent='Tracked';
@@ -382,21 +550,25 @@ case 'trackSaved':{
  break;
 }
 case 'menu':openMenu=openMenu===w.id?'':w.id;home();break;
-case 'start':begin(w);break;
-case 'raise':case 'lower':{const j=i+(cmd==='raise'?-1:1);if(j>=0&&j<workouts.length){[workouts[i],workouts[j]]=[workouts[j],workouts[i]];put('workouts',workouts);home()}break}case 'copy':workouts.push({...structuredClone(w),name:w.name+' copy',id:id()});put('workouts',workouts);openMenu='';home();break;
+case 'archive':w.archived=true;put('workouts',workouts);openMenu='';home();say('Workout archived');break;
+case 'restoreArchived':{const a=workouts.find(x=>x.id===b.dataset.id);if(a){delete a.archived;put('workouts',workouts);settings();say('Workout restored')}break}
+case 'start':if(deskSession){say('End the desk session before starting another workout.');break}begin(w);break;
+case 'raise':case 'lower':{const d=cmd==='raise'?-1:1;let j=i+d;while(j>=0&&j<workouts.length&&workouts[j].archived)j+=d;if(j>=0&&j<workouts.length){const top=b.getBoundingClientRect().top;[workouts[i],workouts[j]]=[workouts[j],workouts[i]];put('workouts',workouts);home();keepPosition(j,cmd,top)}break}case 'copy':workouts.push({...structuredClone(w),name:w.name+' copy',id:id()});put('workouts',workouts);openMenu='';home();break;
 case 'delete':if(confirm('Delete '+w.name+'?')){workouts.splice(i,1);put('workouts',workouts);home()}break;
 case 'quick':case 'new':case 'edit':case 'draft':if(draft&&['edit','new'].includes(cmd)&&draft.id!==w?.id&&!confirm('Replace the unfinished draft?'))break;quick=cmd==='quick';edit=cmd==='draft'?structuredClone(draft):cmd==='edit'?structuredClone(draft?.id===w.id?draft:w):example(quick?'Quick timer':'',[quick?'Interval':'']);if(quick){edit.cycles=8;edit.exercises[0].work=20;edit.exercises[0].rest=10}editBaseline=JSON.stringify(workouts.find(x=>x.id===edit.id)??(cmd==='draft'?null:edit));if(!history.state?.cadenceEditor)history.pushState({cadenceEditor:true},'','');editor();break;
-case 'add':case 'up':case 'down':case 'remove':{const a=edit.exercises;if(cmd==='add')a.push({...a.at(-1),name:''});else if(cmd==='remove')a.splice(i,1);else{const j=i+(cmd==='up'?-1:1);[a[i],a[j]]=[a[j],a[i]]}stash();editor();if(cmd==='add')app.querySelector('section:last-of-type input').focus();break}
-case 'begin':case 'save':app.querySelector('dialog')?.close();if(!valid(edit)){say('Enter names, positive work times and cycles, and whole-second durations.');break}if(quick){begin(edit);break}const ix=workouts.findIndex(w=>w.id===edit.id);if(ix<0)workouts.push(edit);else workouts[ix]=edit;put('workouts',workouts);draft=null;put('draft',draft);home();break;
+case 'add':case 'up':case 'down':case 'remove':{const a=edit.exercises,top=b.getBoundingClientRect().top;if(cmd==='add')a.push({...a.at(-1),name:''});else if(cmd==='remove')a.splice(i,1);else{const j=i+(cmd==='up'?-1:1);[a[i],a[j]]=[a[j],a[i]]}stash();editor();if(cmd==='up'||cmd==='down')keepPosition(i+(cmd==='up'?-1:1),cmd,top);if(cmd==='add')app.querySelector('section:last-of-type input').focus();break}
+case 'begin':case 'save':app.querySelector('dialog')?.close();if(!valid(edit)){say('Enter names, positive work times and cycles, and whole-second durations.');break}if(quick){if(deskSession){say('End the desk session first.');break}begin(edit);break}const ix=workouts.findIndex(w=>w.id===edit.id);if(ix<0)workouts.push(edit);else workouts[ix]=edit;put('workouts',workouts);draft=null;put('draft',draft);home();break;
 case 'pause':audio();if(session.since===null){session.since=Date.now();lock()}else{session.offset=elapsed();session.since=null;wake?.release()}persist();tick();animate();syncMovie();break;
 case 'skip':case 'prev':{const before=elapsed(),idx=Math.max(0,locate(before)+(cmd==='skip'?1:-1));session.offset=list[idx]?.start??list.at(-1).end;session.seekDelta=(session.seekDelta??0)+session.offset-before;if(session.since!==null)session.since=Date.now();persist();tick();animate();syncMovie();break}
 case 'end':if(confirm('End this workout?'))finish(false);break;
 case 'float':await float();break;
 case 'listen':await audio();cue(b.dataset.stage);break;case 'restore':await recover(true);break;case 'preview':await audio();if(!prefs.sound)say('Enable sounds to preview.');else beep(660);break;
-case 'exportCalendar':case 'export':{const calendarOnly=cmd==='exportCalendar';const url=URL.createObjectURL(new Blob([JSON.stringify(calendarOnly?{version:2,calendar:await get('calendar')??[]}:{version:2,workouts,preferences:prefs},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=calendarOnly?'cadence-calendar.json':'cadence-workouts.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);break}
+case 'exportCalendar':case 'export':{const calendarOnly=cmd==='exportCalendar';const url=URL.createObjectURL(new Blob([JSON.stringify(calendarOnly?{version:2,calendar:await calendarExport()}:{version:2,workouts,preferences:prefs,deskConfig},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=calendarOnly?'cadence-calendar.json':'cadence-workouts.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);break}
 }};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session){recover();tick();animate();lock();syncMovie()}});
-if(session&&valid(session.w)){live();recover()}else{session=null;home()}setInterval(tick,120);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)deskTick();if(!document.hidden&&session){recover();tick();animate();lock();syncMovie()}});
+if(deskSession?.pendingLog){await deskFinish(deskSession.pendingLog.status)}
+if(session&&valid(session.w)&&(!session.deskBreak||deskSession)){live();recover()}else{session=null;persist();if(deskSession)deskScreen();else home()}setInterval(()=>{deskTick();tick()},120);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offline=true;if($('#offline'))$('#offline').textContent='Ready for offline use'}).catch(()=>say('Offline setup failed. Reopen online to retry.'));
 
 </script></body></html>
+
