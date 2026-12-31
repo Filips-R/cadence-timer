@@ -5,7 +5,7 @@
 .tabs{position:fixed;z-index:2;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;padding:5px;gap:4px;border:1px solid var(--edge);background:var(--card);border-radius:18px;box-shadow:0 4px 16px #29292315;transition:transform .2s}
 .tabs.away:not(:focus-visible):not(:has(:focus-visible)){transform:translate(-50%,calc(100% + 20px + env(safe-area-inset-bottom)))}
 .tabs button{display:flex;align-items:center;gap:7px;border:0;background:transparent}.tabs [aria-current]{background:#dbe5d2;color:#273229}.tabs svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.calendar{padding-inline:12px}.calendar h1{font-size:clamp(26px,7vw,40px)}.monthNav{display:flex;gap:3px}.monthNav button{font-size:24px;padding:0}.week,.monthGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.week span{text-align:center;font-size:12px;padding:6px 0}.monthGrid{overflow:hidden;border:1px solid var(--edge);border-radius:16px;background:var(--edge);gap:1px}.day,.outside{min-width:0;min-height:79px;background:var(--card)}.outside{background:var(--bg)}.day[data-selected=true]{box-shadow:inset 0 0 0 2px #879783}.day button{display:block;min-width:0;width:100%;border:0}.day .number{padding:3px 0;min-height:27px;font-size:13px;background:transparent}.day .chip,.day .more{padding:1px 3px;min-height:16px;margin-bottom:1px;font-size:11px;line-height:14px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:5px}.chip,.activity{color:#272b27}.agenda h2{margin:0}.agenda .activity{display:block;width:100%;text-align:left;margin-top:6px;overflow-wrap:anywhere}.calendar dialog{min-width:min(290px,90vw);overflow-wrap:anywhere}.finished [data-action=track]{margin-top:10px;background:#dbe5d2;color:#273229}#msg{z-index:4;pointer-events:none}@media(prefers-reduced-motion:reduce){.tabs{transition:none}}
+.calendar{padding-inline:12px}.calendar h1{font-size:clamp(26px,7vw,40px)}.monthNav{display:flex;gap:3px}.monthNav button{font-size:24px;padding:0}.week,.monthGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.week span{text-align:center;font-size:12px;padding:6px 0}.monthGrid{overflow:hidden;border:1px solid var(--edge);border-radius:16px;background:var(--edge);gap:1px}.day,.outside{min-width:0;min-height:79px;background:var(--card)}.outside{background:var(--bg)}.day[data-selected=true]{box-shadow:inset 0 0 0 2px #879783}.day button{display:block;min-width:0;width:100%;border:0}.day .number{padding:3px 0;min-height:27px;font-size:13px;background:transparent}.day .chip,.day .more{padding:1px 3px;min-height:16px;margin-bottom:1px;font-size:11px;line-height:14px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:5px}.chip,.activity{color:#272b27}.agenda h2{margin:0}.agenda .desk-entry{background:#242625;color:#fffdf9;border-color:#242625;display:flex;align-items:center;justify-content:space-between;gap:12px}.desk-entry span:last-child{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#e3e5e1}.agenda .activity{display:block;width:100%;text-align:left;margin-top:6px;overflow-wrap:anywhere}.calendar dialog{min-width:min(290px,90vw);overflow-wrap:anywhere}.finished [data-action=track]{margin-top:10px;background:#dbe5d2;color:#273229}#msg{z-index:4;pointer-events:none}@media(prefers-reduced-motion:reduce){.tabs{transition:none}}
 .monthStats{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:11px 15px;margin-bottom:10px}.monthStats>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:3px 0;flex-wrap:wrap}.monthStats strong{font:24px Georgia,serif}.monthStats span{font-size:14px;font-variant-numeric:tabular-nums}.monthStats>small{display:block;margin-top:5px}.calendar dialog{max-height:88svh;overflow:auto}.calendar fieldset{border:0;padding:0;margin:8px 0}.calendar legend{padding:0;font-size:15px}.calendar fieldset label{margin:2px 0 8px}
 @media(prefers-reduced-motion:no-preference){
  .tabs{transition:transform .32s cubic-bezier(.22,.68,.2,1)}
@@ -164,9 +164,20 @@ function calendar(){
    group.slice(0,3).map(e=>btn('entry',safe(e.name),'chip','data-id="'+safe(e.id)+'" style="'+entryStyle(e)+'"')).join('')+
    (group.length>3?btn('day','+'+(group.length-3),'more','data-day="'+day+'" aria-label="Show all activities on '+day+'"'):'')+'</div>';
  }
- const {activities:selected,reports}=splitDay(byDay.get(selectedDay)??[]);
+ const dayEntries=byDay.get(selectedDay)??[],{activities:selected,reports}=splitDay(dayEntries);
+ const deskEntries=dayEntries.filter(isDesk).sort((a,b)=>Date.parse(a.startedAt)-Date.parse(b.startedAt));
  app.innerHTML='<div class="row"><h1>'+month.toLocaleDateString('en',{month:'long',year:'numeric'})+'</h1><div class="monthNav">'+btn('monthBack','‹','','aria-label="Previous month"')+btn('monthNext','›','','aria-label="Next month"')+'</div></div>'+monthSummary()+'<div class="week">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<span>'+d+'</span>').join('')+'</div><div class="monthGrid">'+cells+'</div><section class="panel agenda"><div class="row"><h2>'+parseDay(selectedDay).toLocaleDateString('en',{day:'numeric',month:'short'})+'</h2>'+'<div class="agendaActions">'+btn('addActivity','＋ Activity')+btn('addPain','＋ Knee Pain','painAdd')+'</div></div>'+reports.map(e=>btn('painDetails',painLabel(e),'painRow','data-id="'+safe(e.id)+'"')).join('')+
- (selected.length?selected.map(e=>btn('entry',safe(e.name),'activity','data-id="'+safe(e.id)+'" style="'+entryStyle(e)+'"')).join(''):'<small>No workouts tracked</small>')+'</section>'+navigation('calendar');
+ selected.map(e=>btn('entry',safe(e.name),'activity','data-id="'+safe(e.id)+'" style="'+entryStyle(e)+'"')).join('')+
+ deskEntries.map(e=>btn('entry','<span>Desk Break</span><span>'+duration(Math.round(e.elapsedSeconds))+'</span>','activity desk-entry','data-id="'+safe(e.id)+'"')).join('')+
+ (!selected.length&&!deskEntries.length?'<small>No workouts tracked</small>':'')+'</section>'+navigation('calendar');
+}
+function deskEntryDetails(e){
+ const time=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ const completed=e.breaks.filter(b=>b.status==='completed').length;
+ return '<p>'+time(e.startedAt)+' – '+time(e.endedAt)+'</p><p>Session: '+duration(Math.round(e.elapsedSeconds))+'</p>'+
+ (Number.isFinite(e.estimatedDeskSeconds)?'<p>Estimated desk time: '+duration(Math.round(e.estimatedDeskSeconds))+'</p>':'')+
+ (Number.isFinite(e.breakSeconds)?'<p>Break time: '+duration(Math.round(e.breakSeconds))+'</p>':'')+
+ '<p>Breaks completed: '+completed+' / '+e.breaks.length+'</p>';
 }
 function calendarDialog(content){
  app.querySelector('dialog')?.remove();app.insertAdjacentHTML('beforeend','<dialog aria-labelledby="calTitle">'+content+'</dialog>');app.querySelector('dialog').showModal();
@@ -176,7 +187,7 @@ async function calendarAction(cmd,b){
  case 'calendar':entries=await get('calendar')??[];calendar();break;
  case 'monthBack':case 'monthNext':month=new Date(month.getFullYear(),month.getMonth()+(cmd==='monthNext'?1:-1),1);selectedDay=localDay(month);calendar();break;
  case 'day':selectedDay=b.dataset.day;calendar();break;
- case 'entry':{const e=entries.find(x=>x.id===b.dataset.id);if(e)calendarDialog('<h2 id="calTitle">'+safe(e.name)+'</h2><p>'+parseDay(e.day).toLocaleDateString('en',{dateStyle:'full'})+'</p>'+entryMetrics(e)+'<div class="buttons">'+btn('stay','Close')+btn('removeEntry','Delete entry','','data-id="'+safe(e.id)+'"')+'</div>');break}
+ case 'entry':{const e=entries.find(x=>x.id===b.dataset.id);if(e)calendarDialog('<h2 id="calTitle">'+(isDesk(e)?'Desk Break':safe(e.name))+'</h2><p>'+parseDay(e.day).toLocaleDateString('en',{dateStyle:'full'})+'</p>'+(isDesk(e)?deskEntryDetails(e):entryMetrics(e))+'<div class="buttons">'+btn('stay','Close')+btn('removeEntry','Delete entry','','data-id="'+safe(e.id)+'"')+'</div>');break}
  case 'removeEntry':await changeEntries(old=>old.filter(e=>e.id!==b.dataset.id));calendar();say('Entry deleted');break;
  case 'addPain':calendarDialog('<h2 id="calTitle">Log knee pain</h2><p>'+parseDay(selectedDay).toLocaleDateString('en',{dateStyle:'long'})+'</p>'+painChoices('Pain level','severity',severities)+painChoices('Which knee?','knee',knees)+'<label>Description (optional)<textarea id="painNote" maxlength="600" rows="3"></textarea></label><div class="buttons">'+btn('stay','Cancel')+btn('savePain','Save report')+'</div>');break;
  case 'savePain':{
@@ -274,9 +285,21 @@ function deskArc(from,to,r=45){
  const p=f=>[50+r*Math.cos(angle(f)),50+r*Math.sin(angle(f))].map(x=>x.toFixed(3)).join(' ');
  return 'M '+p(from)+' A '+r+' '+r+' 0 '+((to-from)*320>180?1:0)+' 0 '+p(to);
 }
+// Map actual break timestamps onto the same elapsed-session scale as the progress arc.
+function deskOffsetAt(s,at){
+ const paused=(s.pauses??[]).reduce((sum,p)=>sum+Math.max(0,Math.min(at,p.endedAt)-p.startedAt),0);
+ return Math.max(0,Math.min(s.totalMs,at-s.startedAt-paused));
+}
+function deskBreakSpan(s,b){
+ if(['skipped','missed','cancelled'].includes(b.status))return null;
+ const finished=['completed','ended early'].includes(b.status)&&Number.isFinite(b.startedAt)&&Number.isFinite(b.endedAt);
+ const start=finished?deskOffsetAt(s,b.startedAt):b.offsetMs;
+ const end=finished?deskOffsetAt(s,b.endedAt):b.offsetMs+b.plannedSeconds*1000;
+ return [Math.max(0,Math.min(1,start/s.totalMs)),Math.max(0,Math.min(1,end/s.totalMs))];
+}
 function deskRing(s){
- const breaks=s.breaks.filter(b=>!['skipped','missed'].includes(b.status)).map(b=>'<path d="'+deskArc(Math.min(1,b.offsetMs/s.totalMs),Math.min(1,(b.offsetMs+b.plannedSeconds*1000)/s.totalMs))+'" fill="none" stroke="#68836a" stroke-width="4" stroke-linecap="round"/>').join('');
- return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="'+deskArc(0,1)+'" stroke="#c6d6bc" fill="none" stroke-width="4" stroke-linecap="round"/>'+breaks+'<path id="deskProgress" d="" fill="none" stroke="#556a54" stroke-width="1.3" stroke-linecap="round"/></svg>';
+ const breaks=s.breaks.map(b=>deskBreakSpan(s,b)).filter(span=>span&&span[1]>span[0]).map(([from,to])=>'<path d="'+deskArc(from,to)+'" fill="none" stroke="#435e49" stroke-width="4" stroke-linecap="butt"/>').join('');
+ return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="'+deskArc(0,1)+'" stroke="#c6d6bc" fill="none" stroke-width="4" stroke-linecap="round"/><path id="deskProgress" d="" fill="none" stroke="#789477" stroke-width="4" stroke-linecap="round"/>'+breaks+'</svg>';
 }
 function deskScreen(){
  if(!deskSession){deskSetup();return}
@@ -294,7 +317,7 @@ function deskUpdate(){
  $('#deskRemaining').textContent=deskFmt(remaining/1000);$('#deskNext').textContent=b?deskClock((b.offsetMs-deskElapsed(s))/1000):'—';
  $('#deskNextLabel').textContent=b?'Until next break':'No more scheduled breaks';
  $('#deskCount').textContent=s.pausedAt!==null?'Paused':b?'Break '+(s.breaks.indexOf(b)+1)+' of '+s.breaks.length:'All breaks accounted for';
- $('#deskProgress').setAttribute('d',deskArc(0,Math.min(1,deskElapsed(s)/s.totalMs),40));
+ $('#deskProgress').setAttribute('d',deskArc(0,Math.min(1,deskElapsed(s)/s.totalMs)));
 }
 function deskLog(s,status,now=Date.now()){
  const ended=Math.max(s.startedAt,Math.min(now,deskEndTime(s)+(s.pausedAt!==null?now-s.pausedAt:0)));
@@ -320,7 +343,7 @@ async function deskFinish(status){
  const log=s.pendingLog??deskLog(s,status,end);s.pendingLog=log;put('deskSession',s);deskSession=null;
  if(session?.deskBreak){session=null;persist();cancelAnimationFrame(frame);wake?.release();cleanMini()}
  if(['desk','deskDue','timer'].includes(view))deskSetup();
- try{await changeEntries(old=>[...old.filter(e=>e.id!==log.id),log]);if(!deskSession)persistDesk();say('Desk session saved')}catch{say('Desk history is pending. Reopen Cadence to retry.');deskSession=s;persistDesk();if(view==='desk')deskScreen()}
+ try{await changeEntries(old=>[...old.filter(e=>e.id!==log.id),log]);if(!deskSession)persistDesk();if(view==='calendar')calendar();say('Desk session saved')}catch{say('Desk history is pending. Reopen Cadence to retry.');deskSession=s;persistDesk();if(view==='desk')deskScreen()}
 }
 function deskTick(){
  const s=deskSession;if(!s)return;
