@@ -47,6 +47,8 @@ let workouts=await get('workouts')??[example('Evening Stretch',['Hip flexor stre
 put('workouts',workouts);
 let prefs={volume:75,length:300,sound:true,half:true,count:false,vibrate:false,dark:false,...await get('prefs')};
 const defaultDesk=()=>({minutes:180,frequency:30,selected:0,presets:['Mobility reset','Desk break 2','Desk break 3'].map((name,i)=>({id:id(),name,prep:0,cycles:1,cycleRest:null,exercises:(i===0?['Neck rotations','Shoulder rolls','Hip flexor stretch']:['Stretch']).map((name,j)=>({name,work:j===2?60:30,rest:0}))}))});
+let pushConfig=await get('deskPush')??null,pushRegistration=null,pushQueue=Promise.resolve(),pushState='';
+delete prefs.deskAlarms;put('prefs',prefs);
 let deskConfig=await get('deskConfig')??defaultDesk(),deskSession=await get('deskSession')??null,deskDraft=null;
 if(!validDeskConfig(deskConfig))deskConfig=defaultDesk();
 let session=await get('session'),draft=await get('draft'),edit,quick=false,view='',openMenu='',offline=false,list=[],last=-1,lastT=-1,frame=0,ctx,wake,canvas,stream;
@@ -292,7 +294,7 @@ const voices=['Original','Low bell','High chime','Soft pair','Off'];
 function cue(stage){let [freq,pair]=stages[stage];const voice=prefs['cue'+stage];if(voice==='Off')return;if(voice==='Low bell')freq=370;if(voice==='High chime')freq=990;if(voice==='Soft pair'){freq=590;pair=true}beep(freq,pair)}
 function cueSettings(){return Object.entries(stages).map(([k,v])=>'<div class="cue"><label>'+v[2]+'<select data-voice="'+k+'">'+voices.map(x=>'<option '+(prefs['cue'+k]===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+btn('listen','▶','','aria-label="Preview '+v[2]+'" data-stage="'+k+'"')+'</div>').join('')}
 function settings(){screen('settings');app.innerHTML=btn('home','‹ Workouts')+'<h1>Settings</h1><section class="panel"><h2>Sound & cues</h2>'+[['volume','Beep volume',0,100,1,'%'],['length','Beep length',120,800,10,' ms']].map(([k,label,min,max,step,u])=>'<label>'+label+' · <output id="'+k+'">'+prefs[k]+u+'</output><input type="range" data-pref="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+prefs[k]+'" style="--range:'+((prefs[k]-min)/(max-min)*100)+'%"></label>').join('')+btn('preview','Preview sound')+[['sound','Sounds'],...('audioSession' in navigator?[['mediaAudio','Play cues in Silent mode (may interrupt other audio)']]:[]),['half','Halfway double beep during work'],['count','Final three countdown beeps'],['vibrate','Vibration where supported'],['dark','Dark workout library']].map(([k,l])=>'<label><input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'> '+l+'</label>').join('')+cueSettings()+'</section>'+archiveSettings()+deskSettings()+'<section class="panel"><h2>Workout backup</h2><p>Browser storage can be cleared. Save a copy of your workouts and preferences.</p>'+btn('export','Export JSON')+'<label>Import workouts<input id="import" type="file" accept=".json,application/json"></label></section><section class="panel"><h2>Calendar backup</h2><p>Activities and knee pain reports, including notes.</p>'+btn('exportCalendar','Export calendar JSON')+'<label>Import calendar<input id="importCalendar" type="file" accept=".json,application/json"></label></section><small id="offline">'+(offline?'Ready for offline use':'Preparing offline access')+'</small>'}
-app.oninput=e=>{const el=e.target,key=el.dataset.key,k=el.dataset.pref;if(k){if(el.type==='range')el.style.setProperty('--range',(100*(Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min)))+'%');prefs[k]=el.type==='checkbox'?el.checked:Number(el.value);put('prefs',prefs);if($('#'+k))$('#'+k).textContent=prefs[k]+(k==='volume'?'%':' ms');if(k==='mediaAudio')mediaAudio();if(k==='dark')settings();if(k==='deskAlarms'&&!el.checked)deskAlarmSync(true)}if(el.dataset.deskField){deskInput(el);return}if(key){const row=el.closest('[data-i]');(row?edit.exercises[Number(row.dataset.i)]:edit)[key]=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?(key==='cycleRest'?null:''):Number(el.value)):el.value;stash()}};
+app.oninput=e=>{const el=e.target,key=el.dataset.key,k=el.dataset.pref;if(k){if(el.type==='range')el.style.setProperty('--range',(100*(Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min)))+'%');prefs[k]=el.type==='checkbox'?el.checked:Number(el.value);put('prefs',prefs);if($('#'+k))$('#'+k).textContent=prefs[k]+(k==='volume'?'%':' ms');if(k==='mediaAudio')mediaAudio();if(k==='dark')settings();}if(el.dataset.deskField){deskInput(el);return}if(key){const row=el.closest('[data-i]');(row?edit.exercises[Number(row.dataset.i)]:edit)[key]=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?(key==='cycleRest'?null:''):Number(el.value)):el.value;stash()}};
 function keepPosition(index,cmd,top){
  const el=app.querySelector('[data-i="'+index+'"] [data-action="'+cmd+'"]');
  if(!el)return;window.scrollBy(0,el.getBoundingClientRect().top-top);
@@ -315,8 +317,68 @@ const deskClock=s=>s>=3600?deskFmt(s):fmt(Math.max(0,Math.ceil(s)));
 const deskDuration=m=>Math.floor(m/60)?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m';
 const deskIcon=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
 const deskPencil=deskIcon('M12 20h9M16 4l4 4L8 20H4v-4z');
+function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
 function deskSettings(){
- return '<section class="panel"><h2>Desk Break alarms</h2><label><input type="checkbox" data-pref="deskAlarms" '+(prefs.deskAlarms?'checked':'')+'> Use iPhone Clock alarms via Shortcuts</label><small>Optional. Install the Cadence Desk Alarms shortcut first. Only Cadence-labelled alarms should be changed. Open-ended sessions schedule the next break only. After each exercise break, tap Sync next iPhone alarm to schedule the next one; verify it in Clock.</small><details><summary>Shortcut setup</summary><ol><li>Create a shortcut named <strong>Cadence Desk Alarms</strong>.</li><li>If Shortcut Input has no value, stop the shortcut.</li><li>Read Shortcut Input as a dictionary and get the <code>times</code> value.</li><li>Find and remove only alarms with the exact label <strong>Cadence Desk Break</strong>.</li><li>Repeat for each time in the list and create a Clock alarm with that same label.</li><li>Return to Cadence, turn on Clock alarms, and test a short desk session. Verify the alarms in Clock before relying on them.</li></ol></details>'+btn('deskAlarm','Sync or clear Cadence alarms')+'</section>';
+ const connected=!!pushConfig,enabled=connected&&pushConfig.enabled,ready=pushSupported()&&!!pushRegistration;
+ return '<section class="panel"><h2>Desk Break notifications</h2><p class="push-status" id="deskPushStatus" role="status">'+safe(pushState||(enabled?'Notifications enabled':connected?'Backend connected · enable notifications':'Not connected · notification server required'))+'</p>'+
+ '<small>Receive a notification when your next desk break is due, even when Cadence is closed. Internet and notification permission are required.</small>'+
+ (!connected?'<label>Notification server URL<input id="deskPushUrl" type="url" placeholder="https://cadence-desk-push.example.workers.dev" autocomplete="off"></label><label>Pairing code<input id="deskPushCode" type="password" autocomplete="off"></label>'+btn('deskPushConnect','Connect server','save-primary'):enabled?'<div class="buttons">'+btn('deskPushTest','Send test notification')+btn('deskPushDisable','Disable notifications')+'</div>':'<div class="buttons">'+btn('deskPushEnable','Enable notifications','save-primary',ready?'':'disabled')+btn('deskPushDisconnect','Disconnect server')+'</div>')+
+ (!pushSupported()?'<p><small>On iPhone, open Cadence from the Home Screen to enable push notifications.</small></p>':'')+'</section>';
+}
+function pushStatus(message){pushState=message;const el=$('#deskPushStatus');if(el)el.textContent=message}
+function validPushUrl(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname.endsWith('.workers.dev')&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&(u.pathname==='/'||u.pathname==='')?u.origin:null}catch{return null}}
+const pushBytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
+async function pushRequest(path,body,config=pushConfig){
+ const res=await fetch(config.url+path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+config.code,...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)}),cache:'no-store',redirect:'error'});
+ const data=await res.json();if(!res.ok||data.error)throw Error(data.error||'Notification server unavailable');return data;
+}
+function pushDue(s=deskSession,now=Date.now()){
+ if(!s||s.pausedAt!==null||s.pendingLog||deskActiveBreak(s))return null;
+ const next=s.breaks.find(b=>b.status==='scheduled');
+ return next&&deskDueAt(s,next)>now?deskDueAt(s,next):null;
+}
+function deskPushSync(force=false){
+ if(!pushConfig?.enabled&&!force)return Promise.resolve(false);
+ const cfg=pushConfig;if(!cfg)return Promise.resolve(false);
+ const dueAt=force?null:pushDue(),revision=Math.max(Date.now(),(cfg.revision||0)+1);
+ cfg.revision=revision;cfg.pendingSync=true;put('deskPush',cfg);pushStatus('Syncing notification…');
+ pushQueue=pushQueue.catch(()=>{}).then(async()=>{
+  try{
+   const registration=pushRegistration??await navigator.serviceWorker.ready,sub=await registration.pushManager.getSubscription();
+   if(dueAt!==null&&!sub)throw Error('Notification permission or subscription missing');
+   await pushRequest('/schedule',{device:cfg.device,revision,dueAt,...(sub?{subscription:sub.toJSON()}:{})},cfg);
+   if(cfg.revision===revision){cfg.pendingSync=false;put('deskPush',cfg)}
+   pushStatus(dueAt===null?'Notifications enabled · no break scheduled':'Next notification scheduled for '+new Date(dueAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));return true;
+  }catch{pushStatus('Notification sync failed · check connection');say('Desk notification could not be synced. Keep Cadence open or retry.');return false}
+ });
+ return pushQueue;
+}
+async function pushAction(cmd,b){
+ if(b.disabled)return;b.disabled=true;
+ try{
+  if(cmd==='deskPushConnect'){
+   const url=validPushUrl($('#deskPushUrl').value.trim()),code=$('#deskPushCode').value.trim();
+   if(!url||code.length<20)throw Error('Enter the Workers URL and pairing code.');
+   const cfg={url,code,device:id(),enabled:false,revision:0};
+   const result=await pushRequest('/key',undefined,cfg);if(pushBytes(result.publicKey).length!==65)throw Error('Invalid server key');
+   pushConfig={...cfg,publicKey:result.publicKey};put('deskPush',pushConfig);pushState='Backend connected · enable notifications';settings();
+  }else if(cmd==='deskPushEnable'){
+   if(!pushRegistration||!pushSupported())throw Error('Open Cadence from your Home Screen and retry.');
+   // Subscribe directly from the user gesture; Safari requires it.
+   const sub=await pushRegistration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(pushConfig.publicKey)});
+   if(!sub)throw Error('Notification permission denied');
+   pushConfig.enabled=true;put('deskPush',pushConfig);pushState='Notifications enabled';await deskPushSync();settings();
+  }else if(cmd==='deskPushTest'){
+   const sub=await pushRegistration.pushManager.getSubscription();if(!sub)throw Error('Enable notifications first');
+   await pushRequest('/test',{device:pushConfig.device,subscription:sub.toJSON()});pushStatus('Test sent · check your notifications');say('Test notification sent');
+  }else if(cmd==='deskPushDisable'){
+   if(!await deskPushSync(true))throw Error('Could not cancel pending notification. Retry online.');
+   const sub=await pushRegistration?.pushManager.getSubscription();if(sub)await sub.unsubscribe();
+   pushConfig.enabled=false;put('deskPush',pushConfig);pushState='Notifications disabled';settings();
+  }else if(cmd==='deskPushDisconnect'){pushConfig=null;put('deskPush',null);pushState='';settings()}
+  else if(cmd==='deskPushRetry')await deskPushSync();
+ }catch(err){pushStatus(err?.message||'Notification setup failed');say(err?.message||'Notification setup failed')}
+ finally{b.disabled=false}
 }
 function deskInput(el){
  const k=el.dataset.deskField;
@@ -361,7 +423,7 @@ function deskStart(){
  if(session||deskSession)return;
  const w=deskConfig.presets[deskConfig.selected],interval=deskConfig.frequency*60000;
  audio();deskSession={id:id(),startedAt:Date.now(),totalMs:null,intervalMs:interval,pausedMs:0,pausedAt:null,pauses:[],routine:structuredClone(w),breaks:[]};
- scheduleNextDeskBreak(deskSession,deskSession.startedAt);persistDesk();deskScreen();deskAlarmSync();
+ scheduleNextDeskBreak(deskSession,deskSession.startedAt);persistDesk();deskScreen();deskPushSync();
 }
 function deskArc(from,to,r=45){
  if(to<=from)return '';
@@ -382,7 +444,7 @@ function deskScreen(){
  const s=deskSession,b=nextDeskBreak(s);
  if(s.pendingLog){screen('desk');app.className='desk';app.innerHTML='<h1>Desk Break</h1><p>Desk history is waiting to be saved.</p>'+btn('deskRetry','Retry save','desk-primary')+navigation('desk');return}
  if(s.pausedAt===null&&b?.status==='due'){deskDue();return}
- screen('desk');app.className='desk desk-running';app.innerHTML='<h1>Desk Break</h1><div class="desk-dial">'+deskRing(s)+'<div class="desk-digits"><span id="deskRemaining" class="desk-main-time"></span><small>Desk time elapsed</small><span id="deskNext" class="desk-sub-time"></span><small id="deskNextLabel">Until next break</small></div></div><p class="desk-count" id="deskCount"></p><div class="desk-actions">'+btn('deskPause',s.pausedAt===null?'Ⅱ Pause':'▶ Resume','desk-primary')+btn('deskEnd','□ End Desk Time','desk-end')+'</div>'+(prefs.deskAlarms?btn('deskAlarm','Sync next iPhone alarm','desk-alarm'):'')+navigation('desk');deskUpdate();
+ screen('desk');app.className='desk desk-running';app.innerHTML='<h1>Desk Break</h1><div class="desk-dial">'+deskRing(s)+'<div class="desk-digits"><span id="deskRemaining" class="desk-main-time"></span><small>Desk time elapsed</small><span id="deskNext" class="desk-sub-time"></span><small id="deskNextLabel">Until next break</small></div></div><p class="desk-count" id="deskCount"></p><div class="desk-actions">'+btn('deskPause',s.pausedAt===null?'Ⅱ Pause':'▶ Resume','desk-primary')+btn('deskEnd','□ End Desk Time','desk-end')+'</div>'+(pushConfig?.enabled?'<p class="desk-count" id="deskPushStatus" role="status">'+safe(pushState||'Notifications enabled')+'</p>'+btn('deskPushRetry','Retry notification sync','desk-alarm'):'')+navigation('desk');deskUpdate();
 }
 function deskDue(){
  screen('deskDue');document.body.classList.add('desk-due');app.className='desk';const s=deskSession,w=s.routine;
@@ -412,13 +474,13 @@ function finishDeskExercise(done){
  if(s&&!openDesk(s)&&deskElapsed(s)>=s.totalMs){deskFinish('completed');return}
  if(s&&openDesk(s)){scheduleNextDeskBreak(s);persistDesk()}
  if(done)cue('Finish');deskScreen();deskTick();
- if(s&&openDesk(s)&&prefs.deskAlarms)say('Tap Sync next iPhone alarm to set your next break.');
+ if(s)deskPushSync();
 }
 async function deskFinish(status){
  const s=deskSession;if(!s)return;const now=Date.now(),end=Math.min(now,deskEndTime(s)+(s.pausedAt!==null?now-s.pausedAt:0));
  for(const b of s.breaks){if(b.status==='active'){b.status='ended early';b.endedAt=end;b.actualSeconds=Math.max(0,(end-b.startedAt)/1000)}else if(b.status==='due'||b.status==='scheduled'){b.status=b.offsetMs<=deskElapsed(s,end)?'missed':'cancelled'}}
  if(s.pausedAt!==null)s.pauses.push({startedAt:s.pausedAt,endedAt:end});
- const log=s.pendingLog??deskLog(s,status,end);s.pendingLog=log;put('deskSession',s);deskSession=null;
+ const log=s.pendingLog??deskLog(s,status,end);s.pendingLog=log;put('deskSession',s);deskSession=null;deskPushSync();
  if(session?.deskBreak){session=null;persist();cancelAnimationFrame(frame);wake?.release();cleanMini()}
  if(['desk','deskDue','timer'].includes(view))deskSetup();
  try{await changeEntries(old=>[...old.filter(e=>e.id!==log.id),log]);if(!deskSession)persistDesk();if(view==='calendar')calendar();say('Desk session saved')}catch{say('Desk history is pending. Reopen Cadence to retry.');deskSession=s;persistDesk();if(view==='desk')deskScreen()}
@@ -435,14 +497,8 @@ function deskTick(){
  if(changed)persistDesk()}
  deskUpdate();
 }
-function deskAlarmSync(force=false){
- if(!force&&!prefs.deskAlarms)return;
- const s=deskSession;const times=prefs.deskAlarms&&s&&s.pausedAt===null?s.breaks.filter(b=>b.status==='scheduled').map(b=>Math.ceil(deskDueAt(s,b)/60000)*60000).filter(t=>t>Date.now()).map(t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false})):[];
- const payload=JSON.stringify({times,labelPrefix:'Cadence Desk Break'});
- if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){say('Run alarm sync on your iPhone.');return}
- location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Cadence Desk Alarms')+'&input=text&text='+encodeURIComponent(payload);
-}
 async function deskAction(cmd,b){
+ if(cmd.startsWith('deskPush')){await pushAction(cmd,b);return}
  const s=deskSession,i=Number(b.closest('[data-i]')?.dataset.i);
  switch(cmd){
  case 'desk':deskScreen();break;
@@ -454,13 +510,13 @@ async function deskAction(cmd,b){
  case 'deskUp':case 'deskDown':{const j=i+(cmd==='deskUp'?-1:1),top=b.getBoundingClientRect().top,a=deskDraft.exercises;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];deskEditor();keepPosition(j,cmd,top)}break}
  case 'deskSave':if(!valid(deskDraft)){say('Enter exercise names and valid durations.');break}deskConfig.presets[deskConfig.selected]=deskDraft;saveDeskConfig();deskDraft=null;deskSetup();break;
  case 'deskStart':deskStart();break;
- case 'deskPause':if(!s)break;if(s.pausedAt===null)s.pausedAt=Date.now();else{const now=Date.now();s.pauses.push({startedAt:s.pausedAt,endedAt:now});const delta=now-s.pausedAt;s.pausedMs+=delta;s.pausedAt=null;for(const event of s.breaks)if(['scheduled','due'].includes(event.status))event.scheduledAt=(event.scheduledAt??s.startedAt+event.offsetMs+s.pausedMs-delta)+delta}persistDesk();deskScreen();deskAlarmSync();break;
- case 'deskBeginBreak':{const next=s&&nextDeskBreak(s);if(!next||next.status!=='due')break;next.status='active';next.startedAt=Date.now();persistDesk();begin(s.routine,true);break}
- case 'deskSkip':{const next=s&&nextDeskBreak(s);if(!next||next.status!=='due')break;next.status='skipped';next.skippedAt=Date.now();if(openDesk(s))scheduleNextDeskBreak(s);persistDesk();deskScreen();deskAlarmSync();break}
- case 'deskSnooze':{const next=s&&nextDeskBreak(s);if(!next||next.status!=='due')break;const offset=deskElapsed(s)+300000,following=s.breaks[s.breaks.indexOf(next)+1];if(!openDesk(s)&&offset+next.plannedSeconds*1000>Math.min(s.totalMs,following?.offsetMs??s.totalMs)){say('Not enough time to snooze this break.');break}next.offsetMs=offset;if(openDesk(s))next.cycleStartMs=deskElapsed(s);next.scheduledAt=s.startedAt+offset+s.pausedMs;next.snoozes=(next.snoozes??0)+1;next.status='scheduled';persistDesk();deskScreen();deskAlarmSync();break}
- case 'deskEnd':if(s&&confirm('End this desk session?')){const clear=prefs.deskAlarms;const result=deskFinish(openDesk(s)?'completed':'ended early');if(clear)deskAlarmSync(true);await result}break;
+ case 'deskPause':if(!s)break;if(s.pausedAt===null)s.pausedAt=Date.now();else{const now=Date.now();s.pauses.push({startedAt:s.pausedAt,endedAt:now});const delta=now-s.pausedAt;s.pausedMs+=delta;s.pausedAt=null;for(const event of s.breaks)if(['scheduled','due'].includes(event.status))event.scheduledAt=(event.scheduledAt??s.startedAt+event.offsetMs+s.pausedMs-delta)+delta}persistDesk();deskScreen();deskPushSync();break;
+ case 'deskBeginBreak':{const next=s&&nextDeskBreak(s);if(!next||next.status!=='due')break;next.status='active';next.startedAt=Date.now();persistDesk();deskPushSync();begin(s.routine,true);break}
+ case 'deskSkip':{const next=s&&nextDeskBreak(s);if(!next||next.status!=='due')break;next.status='skipped';next.skippedAt=Date.now();if(openDesk(s))scheduleNextDeskBreak(s);persistDesk();deskScreen();deskPushSync();break}
+ case 'deskSnooze':{const next=s&&nextDeskBreak(s);if(!next||next.status!=='due')break;const offset=deskElapsed(s)+300000,following=s.breaks[s.breaks.indexOf(next)+1];if(!openDesk(s)&&offset+next.plannedSeconds*1000>Math.min(s.totalMs,following?.offsetMs??s.totalMs)){say('Not enough time to snooze this break.');break}next.offsetMs=offset;if(openDesk(s))next.cycleStartMs=deskElapsed(s);next.scheduledAt=s.startedAt+offset+s.pausedMs;next.snoozes=(next.snoozes??0)+1;next.status='scheduled';persistDesk();deskScreen();deskPushSync();break}
+ case 'deskEnd':if(s&&confirm('End this desk session?'))await deskFinish(openDesk(s)?'completed':'ended early');break;
  case 'deskRetry':if(s?.pendingLog)await deskFinish(s.pendingLog.status);break;
- case 'deskAlarm':deskAlarmSync(true);break;
+ 
  }
 }
 
@@ -668,10 +724,11 @@ case 'float':await float();break;
 case 'listen':await audio();cue(b.dataset.stage);break;case 'restore':await recover(true);break;case 'preview':await audio();if(!prefs.sound)say('Enable sounds to preview.');else beep(660);break;
 case 'exportCalendar':case 'export':{const calendarOnly=cmd==='exportCalendar';const url=URL.createObjectURL(new Blob([JSON.stringify(calendarOnly?{version:2,calendar:await calendarExport()}:{version:2,workouts,preferences:prefs,deskConfig},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=calendarOnly?'cadence-calendar.json':'cadence-workouts.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);break}
 }};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)deskTick();if(!document.hidden&&session){recover();tick();animate();lock();syncMovie()}});
+window.addEventListener('online',()=>{if(pushConfig?.enabled&&(pushConfig.pendingSync||pushDue()!==null))deskPushSync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){deskTick();if(pushConfig?.pendingSync||pushDue()!==null)deskPushSync()}if(!document.hidden&&session){recover();tick();animate();lock();syncMovie()}});
 if(deskSession?.pendingLog){await deskFinish(deskSession.pendingLog.status)}
 if(session&&valid(session.w)&&(!session.deskBreak||deskSession)){live();recover()}else{session=null;persist();if(deskSession)deskScreen();else home()}setInterval(()=>{deskTick();tick()},120);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offline=true;if($('#offline'))$('#offline').textContent='Ready for offline use'}).catch(()=>say('Offline setup failed. Reopen online to retry.'));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(registration=>{pushRegistration=registration;offline=true;if(pushConfig?.enabled&&(pushConfig.pendingSync||pushDue()!==null))deskPushSync();if(view==='settings')settings();if($('#offline'))$('#offline').textContent='Ready for offline use'}).catch(()=>say('Offline setup failed. Reopen online to retry.'));
 
 </script></body></html>
 
