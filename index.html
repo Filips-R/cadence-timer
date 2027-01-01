@@ -237,7 +237,7 @@ const deskDuration=m=>Math.floor(m/60)?Math.floor(m/60)+'h '+String(m%60).padSta
 const deskIcon=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
 const deskPencil=deskIcon('M12 20h9M16 4l4 4L8 20H4v-4z');
 function deskSettings(){
- return '<section class="panel"><h2>Desk Break alarms</h2><label><input type="checkbox" data-pref="deskAlarms" '+(prefs.deskAlarms?'checked':'')+'> Use iPhone Clock alarms via Shortcuts</label><small>Optional. Install the Cadence Desk Alarms shortcut first. Only Cadence-labelled alarms should be changed. Open-ended sessions schedule the next break only. After each exercise break, tap Sync iPhone alarms to schedule the next one; verify it in Clock.</small><details><summary>Shortcut setup</summary><ol><li>Create a shortcut named <strong>Cadence Desk Alarms</strong>.</li><li>Read Shortcut Input as a dictionary and get the <code>times</code> value.</li><li>Find and remove only alarms with the exact label <strong>Cadence Desk Break</strong>.</li><li>Repeat for each time in the list and create a Clock alarm with that same label.</li><li>Return to Cadence, turn on Clock alarms, and test a short desk session. Verify the alarms in Clock before relying on them.</li></ol></details>'+btn('deskAlarm','Sync or clear Cadence alarms')+'</section>';
+ return '<section class="panel"><h2>Desk Break alarms</h2><label><input type="checkbox" data-pref="deskAlarms" '+(prefs.deskAlarms?'checked':'')+'> Use iPhone Clock alarms via Shortcuts</label><small>Optional. Install the Cadence Desk Alarms shortcut first. Only Cadence-labelled alarms should be changed. Open-ended sessions schedule the next break only. After each exercise break, tap Sync next iPhone alarm to schedule the next one; verify it in Clock.</small><details><summary>Shortcut setup</summary><ol><li>Create a shortcut named <strong>Cadence Desk Alarms</strong>.</li><li>If Shortcut Input has no value, stop the shortcut.</li><li>Read Shortcut Input as a dictionary and get the <code>times</code> value.</li><li>Find and remove only alarms with the exact label <strong>Cadence Desk Break</strong>.</li><li>Repeat for each time in the list and create a Clock alarm with that same label.</li><li>Return to Cadence, turn on Clock alarms, and test a short desk session. Verify the alarms in Clock before relying on them.</li></ol></details>'+btn('deskAlarm','Sync or clear Cadence alarms')+'</section>';
 }
 function deskInput(el){
  const k=el.dataset.deskField;
@@ -298,16 +298,16 @@ function deskCycleFraction(s,b,now=Date.now()){
 function deskRing(){
  return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="'+deskArc(0,1)+'" stroke="#c6d6bc" fill="none" stroke-width="4" stroke-linecap="round"/><path id="deskProgress" d="" fill="none" stroke="#789477" stroke-width="4" stroke-linecap="round"/></svg>';
 }
-function deskScreen(showDue=true){
+function deskScreen(){
  if(!deskSession){deskSetup();return}
  const s=deskSession,b=nextDeskBreak(s);
  if(s.pendingLog){screen('desk');app.className='desk';app.innerHTML='<h1>Desk Break</h1><p>Desk history is waiting to be saved.</p>'+btn('deskRetry','Retry save','desk-primary')+navigation('desk');return}
- if(showDue&&s.pausedAt===null&&b?.status==='due'){deskDue();return}
+ if(s.pausedAt===null&&b?.status==='due'){deskDue();return}
  screen('desk');app.className='desk desk-running';app.innerHTML='<h1>Desk Break</h1><div class="desk-dial">'+deskRing(s)+'<div class="desk-digits"><span id="deskRemaining" class="desk-main-time"></span><small>Desk time elapsed</small><span id="deskNext" class="desk-sub-time"></span><small id="deskNextLabel">Until next break</small></div></div><p class="desk-count" id="deskCount"></p><div class="desk-actions">'+btn('deskPause',s.pausedAt===null?'Ⅱ Pause':'▶ Resume','desk-primary')+btn('deskEnd','□ End Desk Time','desk-end')+'</div>'+(prefs.deskAlarms?btn('deskAlarm','Sync next iPhone alarm','desk-alarm'):'')+navigation('desk');deskUpdate();
 }
 function deskDue(){
  screen('deskDue');document.body.classList.add('desk-due');app.className='desk';const s=deskSession,w=s.routine;
- app.innerHTML='<svg class="desk-bell" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M50 13v-5M20 61c7-6 10-10 10-27a20 20 0 0 1 40 0c0 17 3 21 10 27l3 7H17zM42 77a8 8 0 0 0 16 0M12 26l-5-7M88 26l5-7"/></svg><h1>Time for a break</h1><section class="panel"><h3>'+safe(w.name)+'</h3><span>'+duration(sequence(w).at(-1).end)+'</span></section>'+btn('deskBeginBreak','▶ Start break','desk-primary')+'<div class="desk-actions">'+btn('deskSnooze','◷ Snooze 5 min')+btn('deskSkip','× Skip')+'</div>'+btn('deskBackTimer','‹ Back to timer','desk-alarm')+navigation('desk');
+ app.innerHTML='<svg class="desk-bell" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M50 13v-5M20 61c7-6 10-10 10-27a20 20 0 0 1 40 0c0 17 3 21 10 27l3 7H17zM42 77a8 8 0 0 0 16 0M12 26l-5-7M88 26l5-7"/></svg><h1>Time for a break</h1><section class="panel"><h3>'+safe(w.name)+'</h3><span>'+duration(sequence(w).at(-1).end)+'</span></section>'+btn('deskBeginBreak','▶ Start break','desk-primary')+'<div class="desk-actions">'+btn('deskSnooze','◷ Snooze 5 min')+btn('deskSkip','× Skip')+'</div>'+navigation('desk');
 }
 function deskUpdate(){
  const s=deskSession;if(!s||!$('#deskRemaining'))return;const b=nextDeskBreak(s);
@@ -367,7 +367,6 @@ async function deskAction(cmd,b){
  const s=deskSession,i=Number(b.closest('[data-i]')?.dataset.i);
  switch(cmd){
  case 'desk':deskScreen();break;
- case 'deskBackTimer':deskScreen(false);break;
  case 'deskPreset':deskConfig.selected=Number(b.dataset.index);saveDeskConfig();deskSetup();break;
  case 'deskEdit':deskDraft=structuredClone(deskConfig.presets[deskConfig.selected]);deskEditor();break;
  case 'deskCancel':if(!deskDraft||confirm('Discard unsaved routine changes?')){deskDraft=null;deskSetup()}break;
