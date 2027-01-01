@@ -30,7 +30,9 @@ input[type=range]{appearance:none;-webkit-appearance:none;padding:0!important;bo
 .goal-icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .library .workout{padding:10px 9px 10px 12px;border-radius:16px;margin:9px 0}.workout .row{gap:7px}.workout .workout-main{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.workout .workout-copy{min-width:0;flex:1}.workout .workout-copy h3{font:600 16px/1.3 system-ui,sans-serif;overflow-wrap:anywhere}.workout .workout-copy small{font:14px/1.35 system-ui,sans-serif;opacity:.75}.workout .category-icon{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:#fff9;flex:none}.workout .row .buttons{gap:3px}.workout .row .menu-button{font-size:22px;display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:transparent}.workout .row .play{background:#fffaf2c9;border:1px solid #272b2722}.workout .row .play svg{width:20px;height:20px}.workout .workout-menu{border-top:1px solid #272b2720;padding-top:9px;margin-top:9px;gap:6px}.workout .workout-menu button{font-size:14px;padding-inline:10px}.library h2.your-workouts{font-size:25px;margin-top:16px}.category-field select{width:100%;min-height:46px}.goal-dialog label small{display:block;opacity:.75;font-size:12px}.goal-dialog{max-height:88svh;overflow:auto}.goal-dialog h2{margin-top:0}.goal-dialog .buttons{justify-content:flex-end}
 @media(max-width:350px){.workout .workout-main{gap:5px}.workout .category-icon{width:30px;height:30px}.workout .row .menu-button{min-width:44px}.streak-tile{padding:10px 8px}.streak-heading{font-size:12px}.streak-heading svg{width:20px;height:20px}}
-.streak-tile .grace-status{display:flex;align-items:flex-start;gap:5px;border-top:1px solid #a87c5430;padding-top:7px;margin-top:1px;font-size:12px;color:#604329}.grace-dot{margin-top:5px;width:7px;height:7px;border-radius:50%;background:#a47f54;flex:none}.grace-dot.ready{background:#52765d}</style></head><body><main id="app"></main><div id="msg" role="status"></div><video id="video" playsinline muted aria-hidden="true"></video><script type="module">
+.streak-tile .grace-status{display:flex;align-items:flex-start;gap:5px;border-top:1px solid #a87c5430;padding-top:7px;margin-top:1px;font-size:12px;color:#604329}.grace-dot{margin-top:5px;width:7px;height:7px;border-radius:50%;background:#a47f54;flex:none}.grace-dot.ready{background:#52765d}
+button.streak-tile{text-align:left;width:100%;font-weight:400;align-items:flex-start;justify-content:flex-start;cursor:pointer}.streak-tile:focus-visible{outline:2px solid #52765d;outline-offset:3px}.streak-dialog{width:min(94vw,420px);box-sizing:border-box;--streak:#94603b;--streak-faded:#e9cfb8}.streak-dialog.stretch{--streak:#52765d;--streak-faded:#d9e7d0}.streak-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.streak-summary>div{border:1px solid var(--edge);border-radius:12px;padding:10px}.streak-summary small{display:block;font-size:12px}.streak-summary strong{display:block;font-size:20px;margin-top:3px}.streak-nav{justify-content:space-between;margin:9px 0}.streak-nav button{min-width:44px}.streak-week{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:9px;border:1px solid var(--edge);padding:10px 8px;margin:5px 0;font-size:12px}.streak-week strong{font-size:11px;text-align:right}.streak-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin:10px 0}.streak-day{border-radius:8px;display:grid;place-items:center;min-height:36px;font-size:13px;border:1px solid var(--edge)}.streak-day.today{outline:1px solid currentColor;outline-offset:1px}.streak-dialog .current{background:var(--streak);color:white;border-color:transparent}.streak-dialog .previous{background:var(--streak-faded);color:#403a30;border-color:transparent}.streak-dialog .grace{background:#f4df9b;color:#544019;border:1px dashed #a68436}.streak-dialog .old.grace,.streak-dialog .previous.grace{background:#f9edcc}.streak-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;margin:14px 0}.streak-legend>span{display:flex;align-items:center;gap:5px}.streak-legend i{width:12px;height:12px;border-radius:3px;display:block}.streak-dialog>.save-primary{width:100%}
+</style></head><body><main id="app"></main><div id="msg" role="status"></div><video id="video" playsinline muted aria-hidden="true"></video><script type="module">
 const $=s=>document.querySelector(s),app=$('#app'),id=()=>crypto.randomUUID();
 const safe=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>[Math.floor(s/60),Math.floor(s%60)].map(n=>String(n).padStart(2,'0')).join(':');
@@ -103,21 +105,28 @@ const weekNum=n=>n-((n+3)%7+7)%7;
 const numDay=n=>new Date(n*86400000).toISOString().slice(0,10);
 function targetForWeek(g,week){const key=numDay(week);return g.history.filter(x=>x.week<=key).sort((a,b)=>b.week.localeCompare(a.week))[0]?.target??5}
 function workoutChain(successes,currentWeek,currentMet,interval){
- // Start with an unspent grace week. Recharge only on successful weeks after spending it.
- let streak=0,record=0,remaining=0,prior=null;
+ let streak=0,record=0,remaining=0,prior=null,current=[],previous=[],graceWeeks=[];
  function miss(n){
   if(!streak||n<=0)return;
-  if(n===1&&interval>0&&remaining===0){remaining=interval;return}
-  streak=0;remaining=0;
+  if(interval>0&&remaining===0){remaining=interval;const w=prior+7;current.push({n:w,grace:true});graceWeeks.push(w);n--}
+  if(n>0){previous=current;current=[];streak=0;remaining=0}
  }
  for(const w of [...successes].sort((a,b)=>a-b)){
   if(prior!==null)miss((w-prior)/7-1);
   if(streak&&remaining>0)remaining--;
-  streak++;record=Math.max(record,streak);prior=w;
+  current.push({n:w,grace:false});streak++;record=Math.max(record,streak);prior=w;
  }
- // This week is never counted as a failure while still in progress.
  if(prior!==null)miss((currentWeek-prior)/7-(currentMet?0:1));
- return {workoutStreak:streak,workoutRecord:record,graceInterval:interval,graceRemaining:remaining,graceAvailable:interval>0&&remaining===0};
+ return {workoutStreak:streak,workoutRecord:record,graceInterval:interval,graceRemaining:remaining,graceAvailable:interval>0&&remaining===0,workoutCurrent:current,workoutPrevious:previous,graceWeeks};
+}
+function stretchChain(days,now,grace){
+ let current=[],previous=[],record=0,prior=null;
+ for(const n of [...days].sort((a,b)=>a-b)){
+  if(prior!==null&&n-prior-1>grace){previous=current;current=[]}
+  current.push({n,grace:false});prior=n;record=Math.max(record,current.length);
+ }
+ if(prior!==null&&now-prior-1>grace){previous=current;current=[]}
+ return {stretchCurrent:current,stretchPrevious:previous,stretchStreak:current.length,stretchRecord:record};
 }
 function goalStats(logs=entries,today=localDay(new Date()),g=goalConfig()){
  const now=dayNum(today),week=weekNum(now),counts=new Map(),stretchDays=new Set();
@@ -126,14 +135,7 @@ function goalStats(logs=entries,today=localDay(new Date()),g=goalConfig()){
  // Only achieved weeks grow a streak. An unfinished current week never breaks it.
  const successes=[...counts].filter(([w,n])=>n>=targetForWeek(g,w)).map(([w])=>w).sort((a,b)=>b-a);
  const chain=workoutChain(successes,week,count>=target,graceInterval(g));
- let stretchStreak=0,last=now+1;
- for(const d of [...stretchDays].sort((a,b)=>b-a)){const gap=last-d-1;if(last===now+1?gap>g.stretchGrace+1:gap>g.stretchGrace)break;stretchStreak++;last=d}
- // Today is still in progress; the stretching streak expires after the allowed completed missed days.
- // Records measure the longest previous or current chain of successful weeks / active stretch days.
- // Grace periods preserve a chain without increasing its length.
- const longest=(days,step,grace)=>{let best=0,run=0,prior=null;for(const d of [...days].sort((a,b)=>a-b)){run=prior!==null&&(d-prior)/step-1<=grace?run+1:1;best=Math.max(best,run);prior=d}return best};
- const stretchRecord=longest(stretchDays,1,g.stretchGrace);
- return {target,count,...chain,stretchStreak,stretchedToday:stretchDays.has(now),stretchRecord};
+ return {target,count,...chain,...stretchChain(stretchDays,now,g.stretchGrace),stretchedToday:stretchDays.has(now)};
 }
 function graceMarkup(g){
  const label=g.graceInterval===0?'Grace weeks off':!g.workoutStreak?'Grace ready when streak starts':g.graceAvailable?'Grace week available':'Next grace in '+g.graceRemaining+' successful '+(g.graceRemaining===1?'week':'weeks');
@@ -142,11 +144,37 @@ function graceMarkup(g){
 function goalsMarkup(){
  const g=goalStats(),done=g.count>=g.target;
  const progress=g.target<=10?'<div class="goal-dots" aria-hidden="true">'+Array.from({length:g.target},(_,i)=>'<span class="goal-dot '+(i<g.count?'hit':'')+'">'+(i<g.count?glyph('check'):'')+'</span>').join('')+'</div>':'<div class="goal-bar" aria-hidden="true"><span style="width:'+Math.min(100,g.count/g.target*100)+'%"></span></div>';
- return '<section class="panel goals-panel"><div class="goal-header"><div><small>This week</small><strong>'+g.count+' / '+g.target+' workouts'+(done?' · Goal reached!':'')+'</strong></div>'+btn('goalEdit',glyph('pencil'),'goal-edit','aria-label="Edit weekly goal and streak settings"')+'</div>'+progress+'</section><div class="streaks"><section class="streak-tile work"><div class="streak-heading">'+glyph('flame')+' Workout streak</div><div class="streak-value"><strong>'+g.workoutStreak+'</strong><span>'+ (g.workoutStreak===1?'week':'weeks')+'</span></div><small>'+'Record: '+g.workoutRecord+' '+(g.workoutRecord===1?'week':'weeks')+'</small>'+graceMarkup(g)+'</section><section class="streak-tile stretch"><div class="streak-heading">'+glyph('stretch')+' Stretch streak</div><div class="streak-value"><strong>'+g.stretchStreak+'</strong><span>'+(g.stretchStreak===1?'day':'days')+'</span></div><small>'+'Record: '+g.stretchRecord+' '+(g.stretchRecord===1?'day':'days')+'</small></section></div>';
+ return '<section class="panel goals-panel"><div class="goal-header"><div><small>This week</small><strong>'+g.count+' / '+g.target+' workouts'+(done?' · Goal reached!':'')+'</strong></div>'+btn('goalEdit',glyph('pencil'),'goal-edit','aria-label="Edit weekly goal and streak settings"')+'</div>'+progress+'</section><div class="streaks"><button type="button" class="streak-tile work" data-action="streakDetail" data-kind="workout" aria-label="View workout streak calendar"><span class="streak-heading">'+glyph('flame')+' Workout streak</span><span class="streak-value"><strong>'+g.workoutStreak+'</strong><span>'+ (g.workoutStreak===1?'week':'weeks')+'</span></span><small>'+'Record: '+g.workoutRecord+' '+(g.workoutRecord===1?'week':'weeks')+'</small>'+graceMarkup(g)+'</button><button type="button" class="streak-tile stretch" data-action="streakDetail" data-kind="stretch" aria-label="View stretch streak calendar"><span class="streak-heading">'+glyph('stretch')+' Stretch streak</span><span class="streak-value"><strong>'+g.stretchStreak+'</strong><span>'+(g.stretchStreak===1?'day':'days')+'</span></span><small>'+'Record: '+g.stretchRecord+' '+(g.stretchRecord===1?'day':'days')+'</small></button></div>';
 }
+let streakKind='workout',streakMonth=null;
+function streakMarkup(kind,m,g=goalStats()){
+ const workout=kind==='workout',current=g[kind+'Current'],previous=g[kind+'Previous'],now=dayNum(localDay(new Date()));
+ const c=new Map(current.map(x=>[x.n,x])),p=new Map(previous.map(x=>[x.n,x]));
+ const monthStart=dayNum(localDay(new Date(m.getFullYear(),m.getMonth(),1))),monthEnd=dayNum(localDay(new Date(m.getFullYear(),m.getMonth()+1,0)));
+ const first=weekNum(monthStart),last=weekNum(monthEnd),label=m.toLocaleDateString('en',{month:'long',year:'numeric'});
+ const classification=n=>c.get(n)?.grace?'grace':p.get(n)?.grace?'previous grace':c.has(n)?'current':p.has(n)?'previous':workout&&g.graceWeeks.includes(n)?'old grace':'';
+ const describe=n=>{const cl=classification(n);return cl.includes('grace')?'Grace week used':cl==='current'?'Current streak':cl==='previous'?'Previous streak':'No streak activity'};
+ let calendar='';
+ if(workout){
+  const short=n=>parseDay(numDay(n)).toLocaleDateString('en',{day:'numeric',month:'short'});
+  for(let n=first;n<=last;n+=7)calendar+='<div class="streak-week '+classification(n)+'"><span>'+short(n)+' – '+short(n+6)+'</span><strong>'+ (classification(n)?describe(n):n===weekNum(now)?'In progress':'—')+'</strong></div>';
+ }else{
+  calendar='<div class="streak-days">'+['M','T','W','T','F','S','S'].map(x=>'<small>'+x+'</small>').join('');
+  for(let n=first;n<=last+6;n++)calendar+=n<monthStart||n>monthEnd?'<span></span>':'<span class="streak-day '+classification(n)+(n===now?' today':'')+'" aria-label="'+numDay(n)+': '+describe(n)+'">'+Number(numDay(n).slice(-2))+'</span>';
+  calendar+='</div>';
+ }
+ const unit=workout?'weeks':'days',count=run=>run.filter(x=>!x.grace).length;
+ return '<h2 id="streak-title">'+(workout?'Workout':'Stretch')+' streak</h2><div class="streak-summary"><div><small>Current streak</small><strong>'+count(current)+' '+unit+'</strong></div><div><small>Previous streak</small><strong>'+count(previous)+' '+unit+'</strong></div></div><div class="row streak-nav">'+btn('streakBack','‹','','aria-label="Previous month"')+'<strong>'+label+'</strong>'+btn('streakNext','›','','aria-label="Next month"')+'</div>'+calendar+'<div class="streak-legend"><span><i class="current"></i>Current</span><span><i class="previous"></i>Previous</span>'+(workout?'<span><i class="grace"></i>Grace used</span>':'')+'</div>'+btn('stay','Close','save-primary');
+}
+function streakDialog(kind){
+ if(app.querySelector('dialog'))return;streakKind=kind;streakMonth=new Date();streakMonth.setDate(1);
+ app.insertAdjacentHTML('beforeend','<dialog class="goal-dialog streak-dialog '+(kind==='workout'?'work':'stretch')+'" aria-labelledby="streak-title">'+streakMarkup(kind,streakMonth)+'</dialog>');
+ const dialog=app.querySelector('dialog');dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+}
+const validReminderTime=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 function goalDialog(){
  if(app.querySelector('dialog'))return;const g=goalConfig();
- app.insertAdjacentHTML('beforeend','<dialog class="goal-dialog" aria-labelledby="goal-title"><h2 id="goal-title">Edit goals</h2><label>Weekly workouts<input type="number" id="goalTarget" min="1" max="50" step="1" required value="'+goalStats().target+'"><small>Running, swimming and other workouts count. Past weeks retain their original target.</small></label><label>Grace week per Y weeks<input type="number" id="goalWorkoutGrace" min="0" max="52" step="1" required value="'+graceInterval(g)+'"><small>One grace week renews after Y successful weeks. Set 0 to disable grace.</small></label><label>Stretch streak · consecutive missed days allowed<input type="number" id="goalStretchGrace" min="0" max="30" step="1" required value="'+g.stretchGrace+'"><small>Rest days preserve your streak but do not increase it.</small></label><div class="buttons">'+btn('stay','Cancel')+btn('goalSave','Save goals','save-primary')+'</div></dialog>');
+ app.insertAdjacentHTML('beforeend','<dialog class="goal-dialog" aria-labelledby="goal-title"><h2 id="goal-title">Edit goals</h2><label>Weekly workouts<input type="number" id="goalTarget" min="1" max="50" step="1" required value="'+goalStats().target+'"><small>Running, swimming and other workouts count. Past weeks retain their original target.</small></label><label>Grace week per Y weeks<input type="number" id="goalWorkoutGrace" min="0" max="52" step="1" required value="'+graceInterval(g)+'"><small>One grace week renews after Y successful weeks. Set 0 to disable grace.</small></label><label>Stretch streak · consecutive missed days allowed<input type="number" id="goalStretchGrace" min="0" max="30" step="1" required value="'+g.stretchGrace+'"><small>Rest days preserve your streak but do not increase it.</small></label><label>Daily workout reminder<input type="time" id="goalReminderTime" value="'+(validReminderTime(prefs.workoutReminder)?prefs.workoutReminder:'')+'"><small>Leave blank to turn off. Sends only if no workout is logged today. Requires notifications in Settings.</small></label><div class="buttons">'+btn('stay','Cancel')+btn('goalSave','Save goals','save-primary')+'</div></dialog>');
  const dialog=app.querySelector('dialog');dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
 }
 function saveGoals(target,workoutGraceInterval,stretchGrace,today=localDay(new Date())){
@@ -220,7 +248,7 @@ async function changeEntries(change){
   const tx=db.transaction('data','readwrite'),store=tx.objectStore('data'),read=store.get('calendar');
   let updated;
   read.onsuccess=()=>{updated=change(read.result??[]);store.put(updated,'calendar')};
-  tx.oncomplete=()=>{entries=updated;resolve()};tx.onabort=()=>reject(tx.error);
+  tx.oncomplete=()=>{entries=updated;resolve();syncWorkoutReminder()};tx.onabort=()=>reject(tx.error);
  });
 }
 function mergeEntries(items){return changeEntries(old=>{const merged=new Map(items.map(e=>[e.id,e]));for(const e of old){const incoming=merged.get(e.id);if(isDesk(e)&&isDesk(incoming)&&(e.status==='in progress'&&incoming.status!=='in progress'||(e.status==='in progress')===(incoming.status==='in progress')&&Date.parse(incoming.endedAt)>Date.parse(e.endedAt)))continue;merged.set(e.id,e)}return [...merged.values()]})}
@@ -320,8 +348,8 @@ const deskPencil=deskIcon('M12 20h9M16 4l4 4L8 20H4v-4z');
 function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
 function deskSettings(){
  const connected=!!pushConfig,enabled=connected&&pushConfig.enabled,ready=pushSupported()&&!!pushRegistration;
- return '<section class="panel"><h2>Desk Break notifications</h2><p class="push-status" id="deskPushStatus" role="status">'+safe(pushState||(enabled?'Notifications enabled':connected?'Backend connected · enable notifications':'Not connected · notification server required'))+'</p>'+
- '<small>Receive a notification when your next desk break is due, even when Cadence is closed. Internet and notification permission are required.</small>'+
+ return '<section class="panel"><h2>Notifications</h2><p class="push-status" id="deskPushStatus" role="status">'+safe(pushState||(enabled?'Notifications enabled':connected?'Backend connected · enable notifications':'Not connected · notification server required'))+'</p>'+
+ '<small>Receive desk-break alerts and optional workout reminders, even when Cadence is closed. Internet and notification permission are required.</small>'+
  (!connected?'<label>Notification server URL<input id="deskPushUrl" type="url" placeholder="https://cadence-desk-push.example.workers.dev" autocomplete="off"></label><label>Pairing code<input id="deskPushCode" type="password" autocomplete="off"></label>'+btn('deskPushConnect','Connect server','save-primary'):enabled?'<div class="buttons">'+btn('deskPushTest','Send test notification')+btn('deskPushDisable','Disable notifications')+'</div>':'<div class="buttons">'+btn('deskPushEnable','Enable notifications','save-primary',ready?'':'disabled')+btn('deskPushDisconnect','Disconnect server')+'</div>')+
  (!pushSupported()?'<p><small>On iPhone, open Cadence from the Home Screen to enable push notifications.</small></p>':'')+'</section>';
 }
@@ -353,6 +381,26 @@ function deskPushSync(force=false){
  });
  return pushQueue;
 }
+let reminderSignature='';
+function syncWorkoutReminder(force=false){
+ const cfg=pushConfig;if(!cfg||!cfg.enabled)return Promise.resolve(false);
+ const enabled=!force&&validReminderTime(prefs.workoutReminder),time=enabled?prefs.workoutReminder:null,zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+ const today=localDay(new Date()),workedDay=entries.some(e=>e.day===today&&activityCategory(e)==='workout')?today:null;
+ const signature=JSON.stringify([cfg.device,enabled,time,zone,workedDay,today]);
+ if(!force&&signature===reminderSignature)return Promise.resolve(true);
+ // Avoid calling the new route before a reminder has ever been configured.
+ if(!enabled&&!force&&!cfg.reminderConfigured)return Promise.resolve(true);
+ const revision=Math.max(Date.now(),(cfg.reminderRevision||0)+1);cfg.reminderRevision=revision;cfg.reminderConfigured=true;put('deskPush',cfg);
+ pushQueue=pushQueue.catch(()=>{}).then(async()=>{
+  try{
+   const registration=pushRegistration??await navigator.serviceWorker.ready,sub=enabled?await registration.pushManager.getSubscription():null;
+   if(enabled&&!sub)throw Error('Missing notification subscription');
+   await pushRequest('/reminder',{device:cfg.device,revision,enabled,time,zone,workedDay,...(sub?{subscription:sub.toJSON()}:{})},cfg);
+   if(cfg.reminderRevision===revision){reminderSignature=signature;cfg.reminderConfigured=enabled;put('deskPush',cfg)}return true;
+  }catch(e){pushStatus('Workout reminder sync failed: '+(e.message||'check connection'));say('Workout reminder could not sync. Reopen online to retry.');return false}
+ });
+ return pushQueue;
+}
 async function pushAction(cmd,b){
  if(b.disabled)return;b.disabled=true;
  try{
@@ -367,11 +415,12 @@ async function pushAction(cmd,b){
    // Subscribe directly from the user gesture; Safari requires it.
    const sub=await pushRegistration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(pushConfig.publicKey)});
    if(!sub)throw Error('Notification permission denied');
-   pushConfig.enabled=true;put('deskPush',pushConfig);pushState='Notifications enabled';await deskPushSync();settings();
+   pushConfig.enabled=true;put('deskPush',pushConfig);pushState='Notifications enabled';await deskPushSync();await syncWorkoutReminder();settings();
   }else if(cmd==='deskPushTest'){
    const sub=await pushRegistration.pushManager.getSubscription();if(!sub)throw Error('Enable notifications first');
    await pushRequest('/test',{device:pushConfig.device,subscription:sub.toJSON()});pushStatus('Test sent · check your notifications');say('Test notification sent');
   }else if(cmd==='deskPushDisable'){
+   if(pushConfig.reminderConfigured&&!await syncWorkoutReminder(true))throw Error('Could not cancel workout reminder. Retry online.');
    if(!await deskPushSync(true))throw Error('Could not cancel pending notification. Retry online.');
    const sub=await pushRegistration?.pushManager.getSubscription();if(sub)await sub.unsubscribe();
    pushConfig.enabled=false;put('deskPush',pushConfig);pushState='Notifications disabled';settings();
@@ -521,7 +570,7 @@ async function deskAction(cmd,b){
 }
 
 function importOne(w,v){if(v===2)return w;if(!integer(w.rounds,1)||!integer(w.sets,1))throw Error();return {...w,cycles:w.rounds*w.sets,cycleRest:null,legacyBoundary:w.sets>1&&integer(w.setRest,0)?{every:w.rounds,rest:w.setRest}:undefined}}
-app.onchange=async e=>{if(e.target.id==='activityType'){$('#measurements').innerHTML=measurementFields(e.target.value);return}if(e.target.dataset.voice){prefs['cue'+e.target.dataset.voice]=e.target.value;put('prefs',prefs);return}if(!['import','importCalendar'].includes(e.target.id)||!e.target.files[0])return;try{const data=JSON.parse(await e.target.files[0].text());if(e.target.id==='importCalendar'){if(data.version!==2||!Array.isArray(data.calendar)||!data.calendar.every(validEntry))throw Error();await mergeEntries(data.calendar);settings();say('Calendar imported');return}if(![1,2].includes(data.version)||!Array.isArray(data.workouts))throw Error();const incoming=data.workouts.map(w=>importOne(w,data.version));if(!incoming.every(valid))throw Error();const merged=new Map(workouts.map(w=>[w.id,w]));for(const w of incoming){if(merged.has(w.id)){const existing=merged.get(w.id);const core=x=>JSON.stringify({...x,archived:undefined});if(core(existing)===core(w))continue;if(JSON.stringify(existing)!==JSON.stringify(w))w.id=id()}merged.set(w.id,w)}workouts=[...merged.values()];put('workouts',workouts);if(validDeskConfig(data.deskConfig)){deskConfig=structuredClone(data.deskConfig);put('deskConfig',deskConfig)}const p=data.preferences||{};for(const k of Object.keys(stages))if(voices.includes(p['cue'+k]))prefs['cue'+k]=p['cue'+k];for(const k of ['sound','half','count','vibrate','dark','mediaAudio'])if(typeof p[k]==='boolean')prefs[k]=p[k];if(validGoals(p.goals))prefs.goals=structuredClone(p.goals);if(p.theme==='Dark')prefs.dark=true;for(const [k,min,max] of [['volume',0,100],['length',120,800]])if(Number.isInteger(p[k])&&p[k]>=min&&p[k]<=max)prefs[k]=p[k];put('prefs',prefs);settings();say('Backup imported')}catch{say('Invalid Cadence backup. Check the file and try again.')}};
+app.onchange=async e=>{if(e.target.id==='activityType'){$('#measurements').innerHTML=measurementFields(e.target.value);return}if(e.target.dataset.voice){prefs['cue'+e.target.dataset.voice]=e.target.value;put('prefs',prefs);return}if(!['import','importCalendar'].includes(e.target.id)||!e.target.files[0])return;try{const data=JSON.parse(await e.target.files[0].text());if(e.target.id==='importCalendar'){if(data.version!==2||!Array.isArray(data.calendar)||!data.calendar.every(validEntry))throw Error();await mergeEntries(data.calendar);settings();say('Calendar imported');return}if(![1,2].includes(data.version)||!Array.isArray(data.workouts))throw Error();const incoming=data.workouts.map(w=>importOne(w,data.version));if(!incoming.every(valid))throw Error();const merged=new Map(workouts.map(w=>[w.id,w]));for(const w of incoming){if(merged.has(w.id)){const existing=merged.get(w.id);const core=x=>JSON.stringify({...x,archived:undefined});if(core(existing)===core(w))continue;if(JSON.stringify(existing)!==JSON.stringify(w))w.id=id()}merged.set(w.id,w)}workouts=[...merged.values()];put('workouts',workouts);if(validDeskConfig(data.deskConfig)){deskConfig=structuredClone(data.deskConfig);put('deskConfig',deskConfig)}const p=data.preferences||{};for(const k of Object.keys(stages))if(voices.includes(p['cue'+k]))prefs['cue'+k]=p['cue'+k];for(const k of ['sound','half','count','vibrate','dark','mediaAudio'])if(typeof p[k]==='boolean')prefs[k]=p[k];if(validGoals(p.goals))prefs.goals=structuredClone(p.goals);if(p.workoutReminder===null||validReminderTime(p.workoutReminder))prefs.workoutReminder=p.workoutReminder;if(p.theme==='Dark')prefs.dark=true;for(const [k,min,max] of [['volume',0,100],['length',120,800]])if(Number.isInteger(p[k])&&p[k]>=min&&p[k]<=max)prefs[k]=p[k];put('prefs',prefs);syncWorkoutReminder();settings();say('Backup imported')}catch{say('Invalid Cadence backup. Check the file and try again.')}};
 function audio(){mediaAudio();try{if(!ctx||ctx.state==='closed'){ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.onstatechange=()=>{if(ctx?.state==='interrupted'||ctx?.state==='suspended')recover()}}return ctx.resume().catch(()=>{})}catch{return Promise.resolve()}}
 let recovery=0;
 // An interrupted audio clock can stay frozen even while its state reads "running".
@@ -696,7 +745,9 @@ case 'discard':draft=null;put('draft',null);home();break;
 case 'pickColour':edit.color=b.dataset.color;stash();const picker=b.closest('.picker');picker.outerHTML=colourPicker();app.querySelector('.picker summary').focus();break;
 case 'settings':settings();break;
 case 'goalEdit':goalDialog();break;
-case 'goalSave':{const inputs=[ $('#goalTarget'),$('#goalWorkoutGrace'),$('#goalStretchGrace') ];if(!inputs.every(x=>x.reportValidity()))break;saveGoals(...inputs.map(x=>Number(x.value)));app.querySelector('dialog')?.close();home();break}
+case 'streakDetail':streakDialog(b.dataset.kind);break;
+case 'streakBack':case 'streakNext':streakMonth.setMonth(streakMonth.getMonth()+(cmd==='streakBack'?-1:1));app.querySelector('dialog').innerHTML=streakMarkup(streakKind,streakMonth);break;
+case 'goalSave':{const inputs=[ $('#goalTarget'),$('#goalWorkoutGrace'),$('#goalStretchGrace') ];if(!inputs.every(x=>x.reportValidity()))break;saveGoals(...inputs.map(x=>Number(x.value)));prefs.workoutReminder=$('#goalReminderTime').value||null;put('prefs',prefs);syncWorkoutReminder();app.querySelector('dialog')?.close();home();break}
 case 'trackSaved':{
  if(!w||b.disabled)break;
  b.disabled=true;
@@ -724,11 +775,11 @@ case 'float':await float();break;
 case 'listen':await audio();cue(b.dataset.stage);break;case 'restore':await recover(true);break;case 'preview':await audio();if(!prefs.sound)say('Enable sounds to preview.');else beep(660);break;
 case 'exportCalendar':case 'export':{const calendarOnly=cmd==='exportCalendar';const url=URL.createObjectURL(new Blob([JSON.stringify(calendarOnly?{version:2,calendar:await calendarExport()}:{version:2,workouts,preferences:prefs,deskConfig},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=calendarOnly?'cadence-calendar.json':'cadence-workouts.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);break}
 }};
-window.addEventListener('online',()=>{if(pushConfig?.enabled&&(pushConfig.pendingSync||pushDue()!==null))deskPushSync()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){deskTick();if(pushConfig?.pendingSync||pushDue()!==null)deskPushSync()}if(!document.hidden&&session){recover();tick();animate();lock();syncMovie()}});
+window.addEventListener('online',()=>{syncWorkoutReminder();if(pushConfig?.enabled&&(pushConfig.pendingSync||pushDue()!==null))deskPushSync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncWorkoutReminder();deskTick();if(pushConfig?.pendingSync||pushDue()!==null)deskPushSync()}if(!document.hidden&&session){recover();tick();animate();lock();syncMovie()}});
 if(deskSession?.pendingLog){await deskFinish(deskSession.pendingLog.status)}
-if(session&&valid(session.w)&&(!session.deskBreak||deskSession)){live();recover()}else{session=null;persist();if(deskSession)deskScreen();else home()}setInterval(()=>{deskTick();tick()},120);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(registration=>{pushRegistration=registration;offline=true;if(pushConfig?.enabled&&(pushConfig.pendingSync||pushDue()!==null))deskPushSync();if(view==='settings')settings();if($('#offline'))$('#offline').textContent='Ready for offline use'}).catch(()=>say('Offline setup failed. Reopen online to retry.'));
+if(session&&valid(session.w)&&(!session.deskBreak||deskSession)){live();recover()}else{session=null;persist();if(deskSession)deskScreen();else home()}setInterval(()=>{deskTick();tick()},120);if(typeof navigator.serviceWorker!=="undefined")setInterval(()=>{if(!document.hidden)syncWorkoutReminder()},60000);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(registration=>{pushRegistration=registration;offline=true;syncWorkoutReminder();if(pushConfig?.enabled&&(pushConfig.pendingSync||pushDue()!==null))deskPushSync();if(view==='settings')settings();if($('#offline'))$('#offline').textContent='Ready for offline use'}).catch(()=>say('Offline setup failed. Reopen online to retry.'));
 
 </script></body></html>
 
